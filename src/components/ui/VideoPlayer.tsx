@@ -55,11 +55,10 @@ export function VideoPlayer({
       <div className="relative aspect-video w-full bg-ink-950">
         <video
           controls
-          autoPlay
           muted
           loop
           playsInline
-          preload="auto"
+          preload="none"
           poster={poster ?? undefined}
           className="h-full w-full bg-black object-cover"
           src={src}
@@ -96,11 +95,10 @@ export function VideoBackdrop({
 }) {
   return (
     <video
-      autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       poster={poster ?? undefined}
       className={className}
       src={src}

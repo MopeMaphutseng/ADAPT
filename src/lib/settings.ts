@@ -1,3 +1,4 @@
+import { unstable_cache, revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/db";
 import {
   BRAND_LONG,
@@ -268,20 +269,28 @@ function mergeJSON<T extends Record<string, unknown>>(fallback: T, stored?: unkn
   return { ...fallback, ...(stored as Partial<T>) };
 }
 
+const loadSettings = unstable_cache(
+  async (): Promise<SiteContent> => {
+    const rows = await prisma.siteSetting.findMany();
+    const map = new Map(rows.map((r) => [r.key, r.value]));
+    return {
+      company: mergeJSON(DEFAULT_CONTENT.company as unknown as Record<string, unknown>, map.get("company")) as unknown as CompanyInfo,
+      founder: mergeJSON(DEFAULT_CONTENT.founder as unknown as Record<string, unknown>, map.get("founder")) as unknown as FounderInfo,
+      contact: mergeJSON(DEFAULT_CONTENT.contact as unknown as Record<string, unknown>, map.get("contact")) as unknown as ContactInfo,
+      social: mergeJSON(DEFAULT_CONTENT.social as unknown as Record<string, unknown>, map.get("social")) as unknown as SocialLinks,
+      investor: mergeJSON(DEFAULT_CONTENT.investor as unknown as Record<string, unknown>, map.get("investor")) as unknown as InvestorInfo,
+      roadmap: mergeJSON(DEFAULT_CONTENT.roadmap as unknown as Record<string, unknown>, map.get("roadmap")) as unknown as RoadmapInfo,
+      legal: mergeJSON(DEFAULT_CONTENT.legal as unknown as Record<string, unknown>, map.get("legal")) as unknown as LegalInfo,
+      home: mergeJSON(DEFAULT_CONTENT.home as unknown as Record<string, unknown>, map.get("home")) as unknown as HomeInfo,
+      analytics: mergeJSON(DEFAULT_CONTENT.analytics as unknown as Record<string, unknown>, map.get("analytics")) as unknown as AnalyticsInfo,
+    };
+  },
+  ["site-settings"],
+  { revalidate: 300, tags: ["site-settings"] },
+);
+
 export async function getAllSettings(): Promise<SiteContent> {
-  const rows = await prisma.siteSetting.findMany();
-  const map = new Map(rows.map((r) => [r.key, r.value]));
-  return {
-    company: mergeJSON(DEFAULT_CONTENT.company as unknown as Record<string, unknown>, map.get("company")) as unknown as CompanyInfo,
-    founder: mergeJSON(DEFAULT_CONTENT.founder as unknown as Record<string, unknown>, map.get("founder")) as unknown as FounderInfo,
-    contact: mergeJSON(DEFAULT_CONTENT.contact as unknown as Record<string, unknown>, map.get("contact")) as unknown as ContactInfo,
-    social: mergeJSON(DEFAULT_CONTENT.social as unknown as Record<string, unknown>, map.get("social")) as unknown as SocialLinks,
-    investor: mergeJSON(DEFAULT_CONTENT.investor as unknown as Record<string, unknown>, map.get("investor")) as unknown as InvestorInfo,
-    roadmap: mergeJSON(DEFAULT_CONTENT.roadmap as unknown as Record<string, unknown>, map.get("roadmap")) as unknown as RoadmapInfo,
-    legal: mergeJSON(DEFAULT_CONTENT.legal as unknown as Record<string, unknown>, map.get("legal")) as unknown as LegalInfo,
-    home: mergeJSON(DEFAULT_CONTENT.home as unknown as Record<string, unknown>, map.get("home")) as unknown as HomeInfo,
-    analytics: mergeJSON(DEFAULT_CONTENT.analytics as unknown as Record<string, unknown>, map.get("analytics")) as unknown as AnalyticsInfo,
-  };
+  return loadSettings();
 }
 
 export function getDefaultContent(): SiteContent {
@@ -298,6 +307,8 @@ export async function upsertSetting(
     create: { key, value: value as object, updatedById },
     update: { value: value as object, updatedById },
   });
+  revalidateTag("site-settings");
+  revalidatePath("/", "layout");
 }
 
 export const SETTING_KEYS = [

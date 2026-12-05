@@ -7,6 +7,8 @@ import { ACHIEVEMENT_CATEGORIES } from "@/lib/constants";
 import { VideoPlayer, isLocalVideo } from "@/components/ui/VideoPlayer";
 import { safeHref } from "@/lib/safe-url";
 
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const achievement = await prisma.achievement.findUnique({
@@ -23,6 +25,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
+export async function generateStaticParams() {
+  const achievements = await prisma.achievement.findMany({
+    where: { published: true },
+    select: { slug: true },
+  });
+  return achievements.map(({ slug }) => ({ slug }));
+}
+
 export default async function AchievementDetailPage({
   params,
 }: {
@@ -33,8 +43,6 @@ export default async function AchievementDetailPage({
 
   if (!achievement || !achievement.published) notFound();
   if (achievement.publishedAt && achievement.publishedAt.getTime() > Date.now()) notFound();
-
-  void prisma.achievement.update({ where: { id: achievement.id }, data: { views: { increment: 1 } } });
 
   const categoryLabel =
     ACHIEVEMENT_CATEGORIES.find((c) => c.value === achievement.category)?.label ?? achievement.category;

@@ -7,6 +7,8 @@ import { PROJECT_STATUSES } from "@/lib/constants";
 import { VideoPlayer, isLocalVideo } from "@/components/ui/VideoPlayer";
 import { safeHref } from "@/lib/safe-url";
 
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const project = await prisma.project.findUnique({
@@ -23,6 +25,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
+export async function generateStaticParams() {
+  const projects = await prisma.project.findMany({
+    where: { published: true },
+    select: { slug: true },
+  });
+  return projects.map(({ slug }) => ({ slug }));
+}
+
 export default async function ProjectDetailPage({
   params,
 }: {
@@ -37,8 +47,6 @@ export default async function ProjectDetailPage({
   if (project.publishedAt && project.publishedAt.getTime() > Date.now()) {
     notFound();
   }
-
-  void prisma.project.update({ where: { id: project.id }, data: { views: { increment: 1 } } });
 
   const statusLabel = PROJECT_STATUSES.find((s) => s.value === project.status)?.label ?? project.status;
   const gallery: { url: string; alt?: string }[] = Array.isArray(project.gallery)

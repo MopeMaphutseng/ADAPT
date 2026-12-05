@@ -14,7 +14,7 @@ export const metadata = buildMetadata({
   path: "/investors",
 });
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function InvestorsPage() {
   const settings = await getAllSettings();
