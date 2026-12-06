@@ -12,6 +12,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 /* Readability: scale the whole rem-based type up on larger screens so no one
@@ -24,6 +25,8 @@ html {
 
 body {
   @apply bg-ink-950 text-slate-200 antialiased;
+  overflow-x: clip;
+  overflow-wrap: break-word;
   text-rendering: optimizeLegibility;
   background-image:
     radial-gradient(38% 32% at 50% -8%, rgba(31, 127, 255, 0.14) 0%, transparent 72%),
@@ -76,7 +79,7 @@ body::before {
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-container px-5 sm:px-8;
+    @apply mx-auto w-full max-w-container px-4 sm:px-8;
   }
 
   .section {
@@ -85,7 +88,7 @@ body::before {
 
   /* HUD eyebrow label: [ SEC.02 // CAPABILITIES ] */
   .eyebrow {
-    @apply inline-flex items-center gap-2 font-mono text-[0.8125rem] uppercase tracking-[0.26em] text-cyanx;
+    @apply inline-flex max-w-full items-center gap-2 font-mono text-[0.72rem] uppercase leading-relaxed tracking-[0.18em] text-cyanx sm:text-[0.8125rem] sm:tracking-[0.26em];
   }
   .eyebrow::before {
     content: "[";

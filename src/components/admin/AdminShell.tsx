@@ -125,7 +125,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-ink-950">
+    <div className="flex min-h-screen flex-col bg-ink-950 lg:flex-row">
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-800 bg-ink-900/50 lg:flex lg:flex-col">
         <div className="border-b border-slate-800 px-5 py-5">
@@ -137,26 +137,29 @@ export function AdminShell({
         {nav}
       </aside>
 
-      {/* Mobile topbar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800 bg-ink-950/95 px-4 py-3 backdrop-blur lg:hidden">
-        <p className="text-base font-bold tracking-[0.12em] text-white">
-          ADAPT<span className="text-accent-400">{"//"}</span>ADMIN
-        </p>
-        <button
-          type="button"
-          aria-expanded={drawer}
-          aria-controls="admin-drawer"
-          onClick={() => setDrawer((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-white"
-        >
-          {drawer ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-        </button>
-      </div>
-      {drawer ? (
-        <div id="admin-drawer" className="border-b border-slate-800 bg-ink-900 lg:hidden">
-          {nav}
+      {/* Mobile topbar + drawer */}
+      <div className="lg:hidden">
+        <div className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800 bg-ink-950/95 px-4 py-3 backdrop-blur">
+          <p className="text-base font-bold tracking-[0.12em] text-white">
+            ADAPT<span className="text-accent-400">{"//"}</span>ADMIN
+          </p>
+          <button
+            type="button"
+            aria-expanded={drawer}
+            aria-controls="admin-drawer"
+            aria-label={drawer ? "Close admin menu" : "Open admin menu"}
+            onClick={() => setDrawer((v) => !v)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-white"
+          >
+            {drawer ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
         </div>
-      ) : null}
+        {drawer ? (
+          <div id="admin-drawer" className="border-b border-slate-800 bg-ink-900">
+            {nav}
+          </div>
+        ) : null}
+      </div>
 
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">

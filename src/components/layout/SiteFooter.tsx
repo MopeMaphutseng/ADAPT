@@ -15,7 +15,7 @@ export function SiteFooter({ settings }: { settings: SiteContent }) {
       <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[640px] -translate-x-1/2 rounded-full bg-accent-600/10 blur-[110px]" aria-hidden="true" />
 
       <div className="container-page relative">
-        <div className="flex items-center justify-between py-7 font-mono text-[0.75rem] tracking-[0.28em] text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-3 py-7 font-mono text-[0.68rem] tracking-[0.18em] text-slate-400 sm:text-[0.75rem] sm:tracking-[0.28em]">
           <span>END OF NODE // SIGNAL REMAINS</span>
           <span className="hidden sm:inline-flex items-center gap-2">
             <span className="relative flex h-1.5 w-1.5">

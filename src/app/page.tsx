@@ -156,7 +156,7 @@ export default async function HomePage() {
         <div className="container-page relative grid gap-14 py-24 sm:py-28 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-32">
           <div>
             <span className="eyebrow inline-flex animate-rise-in">{home.heroEyebrow}</span>
-            <h1 className="mt-5">
+            <h1 className="h-display mt-5">
               {home.heroTitle
                 .split(".")
                 .map((p) => p.trim())
@@ -175,7 +175,7 @@ export default async function HomePage() {
               <p className="text-lg leading-relaxed text-slate-300">{home.heroSubtitle}</p>
             </div>
             <p
-              className="mt-3 animate-rise-in font-mono text-[0.8125rem] tracking-[0.2em] text-slate-400"
+              className="mt-3 animate-rise-in font-mono text-[0.72rem] tracking-[0.12em] text-slate-400 sm:text-[0.8125rem] sm:tracking-[0.2em]"
               style={{ animationDelay: "500ms" }}
             >
               {home.heroSupport}
@@ -222,7 +222,7 @@ export default async function HomePage() {
                 className="animate-rise-in"
                 style={{ animationDelay: `${700 + i * 90}ms` }}
               >
-                <p className="font-mono text-[0.75rem] tracking-[0.28em] text-slate-400">{s.label}</p>
+                <p className="font-mono text-[0.68rem] tracking-[0.16em] text-slate-400 sm:text-[0.75rem] sm:tracking-[0.28em]">{s.label}</p>
                 <p className="mt-1 font-display text-3xl font-semibold text-gradient">
                   <Counter value={s.value} />
                 </p>
@@ -601,7 +601,7 @@ export default async function HomePage() {
       <section className="section pt-10">
         <div className="container-page">
           <Reveal direction="zoom">
-            <div className="hud-frame card card-grid text-center !py-16">
+            <div className="hud-frame card card-grid overflow-hidden text-center !py-16">
               <div className="pointer-events-none absolute left-1/2 top-0 h-52 w-[480px] -translate-x-1/2 rounded-full bg-accent-600/[0.12] blur-[90px]" aria-hidden="true" />
               <div className="relative">
                 <p className="eyebrow mb-3 justify-center">Work with ADAPT</p>
