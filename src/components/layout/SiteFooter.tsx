@@ -33,6 +33,11 @@ export function SiteFooter({ settings }: { settings: SiteContent }) {
             </Link>
             <p className="mt-4 max-w-xs text-base leading-relaxed text-slate-300">{c.brandStatement}</p>
             <p className="mt-3 font-mono text-[0.8125rem] tracking-widest text-cyanx">{c.localTalent}</p>
+            <div className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
+              <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-slate-500">Parent organisation</p>
+              <p className="mt-1 text-sm font-medium text-white">ADAPT Group of Companies</p>
+              <p className="mt-1 text-xs text-slate-400">ADAPT Technologies is its technology division.</p>
+            </div>
             <SocialLinks settings={settings} />
           </div>
 
@@ -86,7 +91,7 @@ export function SiteFooter({ settings }: { settings: SiteContent }) {
 
         <div className="flex flex-col gap-4 border-t border-white/[0.08] py-7 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-[0.8125rem] tracking-wider text-slate-400">
-            © {year} {c.name}. ALL RIGHTS RESERVED.
+            © {year} ADAPT Group of Companies. ADAPT Technologies. ALL RIGHTS RESERVED.
           </p>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.8125rem] tracking-wider text-slate-400">
             <Link href="/privacy" className="transition-colors hover:text-white">Privacy Policy</Link>

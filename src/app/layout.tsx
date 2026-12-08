@@ -35,7 +35,7 @@ const bingVerification = process.env.BING_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
   title: {
-    default: "ADAPT Technologies",
+    default: "ADAPT Technologies | ADAPT Group of Companies",
     template: "%s | ADAPT Technologies",
   },
   description: SITE_DESCRIPTION,
@@ -44,16 +44,16 @@ export const metadata: Metadata = {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
   },
   openGraph: {
-    title: "ADAPT Technologies",
+    title: "ADAPT Technologies | ADAPT Group of Companies",
     description: SITE_DESCRIPTION,
-    siteName: "ADAPT Technologies",
+    siteName: "ADAPT Group of Companies",
     locale: "en_ZA",
     type: "website",
-    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "ADAPT Technologies" }],
+    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "ADAPT Technologies — technology division of ADAPT Group of Companies" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ADAPT Technologies",
+    title: "ADAPT Technologies | ADAPT Group of Companies",
     description: SITE_DESCRIPTION,
     images: ["/og-default.png"],
   },
@@ -64,18 +64,43 @@ export const metadata: Metadata = {
 };
 
 function structuredData(settings: SiteContent, base: string) {
-  const organizationId = `${base}/#organization`;
+  const parentId = `${base}/#adapt-group`;
+  const techId = `${base}/#organization`;
   const websiteId = `${base}/#website`;
   const socials = Object.values(settings.social).filter((url) => /^https?:\/\//.test(url));
+  const parentName = "ADAPT Group of Companies";
 
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
-        "@id": organizationId,
+        "@id": parentId,
+        name: parentName,
+        alternateName: ["ADAPT Group", "ADAPT Group Lesotho"],
+        url: base,
+        logo: `${base}/favicon.svg`,
+        description: "ADAPT Group of Companies is a Lesotho-based parent organisation building African technology ventures. ADAPT Technologies is its technology division.",
+        email: settings.company.email,
+        address: {
+          "@type": "PostalAddress",
+          addressCountry: "LS",
+        },
+        areaServed: ["Lesotho", "Africa"],
+        founder: {
+          "@type": "Person",
+          name: settings.founder.name,
+          jobTitle: settings.founder.title,
+          email: settings.founder.email,
+        },
+        subOrganization: { "@id": techId },
+        ...(socials.length > 0 ? { sameAs: socials } : {}),
+      },
+      {
+        "@type": "Organization",
+        "@id": techId,
         name: settings.company.name,
-        alternateName: "ADAPT Technologies Lesotho",
+        alternateName: ["ADAPT Technologies Lesotho", "ADAPT Tech"],
         url: base,
         logo: `${base}/favicon.svg`,
         description: SITE_DESCRIPTION,
@@ -85,6 +110,7 @@ function structuredData(settings: SiteContent, base: string) {
           addressCountry: "LS",
         },
         areaServed: ["Lesotho", "Africa"],
+        parentOrganization: { "@id": parentId },
         founder: {
           "@type": "Person",
           name: settings.founder.name,
@@ -99,16 +125,17 @@ function structuredData(settings: SiteContent, base: string) {
             availableLanguage: ["English"],
           },
         ],
-        ...(socials.length > 0 ? { sameAs: socials } : {}),
       },
       {
         "@type": "WebSite",
         "@id": websiteId,
         url: base,
-        name: settings.company.name,
+        name: `${settings.company.name} | ${parentName}`,
+        alternateName: parentName,
         description: SITE_DESCRIPTION,
         inLanguage: "en",
-        publisher: { "@id": organizationId },
+        publisher: { "@id": parentId },
+        about: [{ "@id": parentId }, { "@id": techId }],
       },
     ],
   };

@@ -2,7 +2,7 @@ import { SEO_KEYWORDS } from "@/lib/constants";
 import { siteUrl as getSiteUrl } from "@/lib/env";
 
 export const SITE_DESCRIPTION =
-  "ADAPT Technologies is an African technology and engineering company based in Lesotho — building intelligent software, hardware, automation and emerging technologies that solve real-world problems. Local Talent. Global Vision.";
+  "ADAPT Technologies, the technology division of ADAPT Group of Companies, is an African technology and engineering company based in Lesotho building intelligent software, hardware, automation and emerging technologies. Local Talent. Global Vision.";
 
 export function buildMetadata(meta: {
   title: string;
@@ -27,7 +27,7 @@ export function buildMetadata(meta: {
       title: meta.title,
       description: meta.description,
       url: canonical,
-      siteName: "ADAPT Technologies",
+      siteName: "ADAPT Group of Companies",
       type: meta.type ?? "website",
       images: [{ url: image, width: 1200, height: 630, alt: meta.title }],
       locale: "en_ZA",

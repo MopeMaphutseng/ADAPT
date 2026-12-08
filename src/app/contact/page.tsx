@@ -7,7 +7,7 @@ import { ContactForm } from "@/components/forms/ContactForm";
 export const metadata = buildMetadata({
   title: "Contact Us",
   description:
-    "Contact ADAPT Technologies. Founder & CEO: Mope Samuel Maphutseng. Email: pulamaliboho@gmail.com. Location: Lesotho.",
+    "Contact ADAPT Technologies, the technology division of ADAPT Group of Companies. Founder & CEO: Mope Samuel Maphutseng. Email: pulamaliboho@gmail.com. Location: Lesotho.",
   path: "/contact",
 });
 
@@ -28,7 +28,9 @@ export default async function ContactPage() {
         <div className="container-page grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div className="space-y-4">
             <div className="card">
-              <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-slate-400">
+              <p className="text-xs font-mono uppercase tracking-[0.16em] text-slate-500">Parent organisation</p>
+              <p className="mt-1 text-sm text-slate-300">ADAPT Group of Companies</p>
+              <h2 className="mt-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-slate-400">
                 <Building2 className="h-4 w-4 text-accent-400" aria-hidden="true" />
                 {ct.company}
               </h2>

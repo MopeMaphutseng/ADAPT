@@ -28,9 +28,9 @@ import { HeroVisual } from "@/components/ui/HeroVisual";
 import { VideoPlayer, VideoBackdrop } from "@/components/ui/VideoPlayer";
 
 export const metadata = buildMetadata({
-  title: "ADAPT Technologies — Intelligent Solutions. Real Impact.",
+  title: "ADAPT Technologies | ADAPT Group of Companies",
   description:
-    "ADAPT Technologies is an African technology and engineering company based in Lesotho building intelligent software, hardware and systems. Local Talent. Global Vision.",
+    "ADAPT Technologies, the technology division of ADAPT Group of Companies, is an African technology and engineering company based in Lesotho building intelligent software, hardware and systems.",
   path: "/",
 });
 
@@ -155,6 +155,9 @@ export default async function HomePage() {
 
         <div className="container-page relative grid gap-14 py-24 sm:py-28 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-32">
           <div>
+            <p className="mb-4 animate-rise-in font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-400 sm:text-[0.78rem]">
+              A division of ADAPT Group of Companies
+            </p>
             <span className="eyebrow inline-flex animate-rise-in">{home.heroEyebrow}</span>
             <h1 className="h-display mt-5">
               {home.heroTitle
@@ -239,10 +242,17 @@ export default async function HomePage() {
             <SectionHeading
               eyebrow="Who we are"
               title="An African technology & engineering company"
-              lead="Technology should not only be consumed. Africa should build technology — engineer products, develop intellectual property, create intelligent infrastructure and export innovation."
+              lead="ADAPT Group of Companies is a Lesotho-based parent organisation building African technology ventures. ADAPT Technologies is its technology division — engineering products, developing intellectual property and creating intelligent infrastructure."
             />
             <Reveal delay={120}>
-              <Link href="/about" className="btn-secondary mt-8">
+              <div className="mt-6 card !p-4">
+                <p className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-slate-400">Corporate structure</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  <span className="font-semibold text-white">ADAPT Group of Companies</span> — parent organisation<br />
+                  <span className="text-cyanx">ADAPT Technologies</span> — technology division
+                </p>
+              </div>
+              <Link href="/about" className="btn-secondary mt-6">
                 Learn more about ADAPT
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

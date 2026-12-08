@@ -10,7 +10,7 @@ import { LogoMark } from "@/components/brand/Logo";
 export const metadata = buildMetadata({
   title: "Invest in ADAPT",
   description:
-    "Help build Africa's next generation of technology. ADAPT Technologies is developing intelligent software, hardware and engineering solutions from Lesotho with ambitions to scale across Africa and beyond.",
+    "Help build Africa's next generation of technology. ADAPT Technologies, the technology division of ADAPT Group of Companies, is developing intelligent software, hardware and engineering solutions from Lesotho with ambitions to scale across Africa and beyond.",
   path: "/investors",
 });
 

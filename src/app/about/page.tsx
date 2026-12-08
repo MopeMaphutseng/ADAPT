@@ -7,9 +7,9 @@ import { PageHero, SectionHeading } from "@/components/ui/Section";
 import { LogoMark } from "@/components/brand/Logo";
 
 export const metadata = buildMetadata({
-  title: "About Us",
+  title: "About ADAPT Group & ADAPT Technologies",
   description:
-    "Learn about ADAPT Technologies — the African technology and engineering company from Lesotho building intelligent software, hardware and systems.",
+    "Learn about ADAPT Group of Companies and ADAPT Technologies — the Lesotho-based parent organisation and its technology division building intelligent software, hardware and systems.",
   path: "/about",
 });
 
@@ -43,19 +43,25 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About ADAPT Technologies"
+        eyebrow="About ADAPT Group of Companies"
         title="We don't just adapt to the future. We build it."
-        lead={c.heroSupport}
+        lead="ADAPT Group of Companies is the parent organisation. ADAPT Technologies is its technology division, building intelligent software, hardware and engineering systems from Lesotho."
       />
 
       {/* Who we are */}
       <section className="section">
         <div className="container-page grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
-            <SectionHeading eyebrow="Who we are" title="A technology & engineering company from Lesotho" />
+            <SectionHeading eyebrow="Who we are" title="A Lesotho parent company with a technology division" />
             <div className="mt-6 space-y-5 text-slate-300">
               <p className="leading-relaxed">
-                ADAPT Technologies is an African technology and engineering company based in{" "}
+                ADAPT Group of Companies is a Lesotho-based parent organisation established to build
+                and steward African technology ventures over time. ADAPT Technologies is its
+                technology division — the existing division building intelligent software, hardware
+                and engineering systems.
+              </p>
+              <p className="leading-relaxed">
+                ADAPT Technologies is based in{" "}
                 {c.location} with a vision of developing solutions that can serve Africa — and
                 eventually the global market.
               </p>
@@ -83,7 +89,19 @@ export default async function AboutPage() {
           </div>
 
           <div className="card">
-            <h3 className="text-sm font-semibold tracking-wider text-slate-400">WHAT WE BELIEVE</h3>
+            <h3 className="text-sm font-semibold tracking-wider text-slate-400">CORPORATE STRUCTURE</h3>
+            <div className="mt-3 space-y-3 text-sm text-slate-300">
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+                <p className="font-semibold text-white">ADAPT Group of Companies</p>
+                <p className="mt-1 text-slate-400">Parent organisation</p>
+              </div>
+              <div className="rounded-xl border border-accent-500/20 bg-accent-500/[0.06] p-4">
+                <p className="font-semibold text-cyanx">ADAPT Technologies</p>
+                <p className="mt-1 text-slate-400">Technology division — software, hardware, AI and engineering systems</p>
+              </div>
+              <p className="text-xs leading-relaxed text-slate-500">Additional divisions may be introduced in the future as the group grows. No other subsidiaries are being claimed on this site.</p>
+            </div>
+            <h3 className="mt-6 text-sm font-semibold tracking-wider text-slate-400">WHAT WE BELIEVE</h3>
             <p className="mt-3 text-lg font-semibold text-white">
               Technology should not only be consumed. Africa should also…
             </p>
@@ -210,6 +228,13 @@ export default async function AboutPage() {
             {c.brandStatement} — developing intelligent technology, engineering systems and digital
             products capable of solving real problems. Built in Lesotho. For Africa. For the world.
           </p>
+          <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 text-left">
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-slate-400">Parent organisation</p>
+            <p className="mt-2 text-base font-semibold text-white">ADAPT Group of Companies</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              ADAPT Technologies operates as the technology division of ADAPT Group of Companies. This site is the official web presence for ADAPT Technologies and the parent organisation&apos;s current public identity.
+            </p>
+          </div>
           <div className="mt-10 flex justify-center">
             <Link href="/contact" className="btn-primary">
               Contact ADAPT

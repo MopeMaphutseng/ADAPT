@@ -4,6 +4,8 @@ export const PRIMARY_EMAIL = "pulamaliboho@gmail.com";
 export const FOUNDER_NAME = "Mope Samuel Maphutseng";
 export const FOUNDER_TITLE = "Founder & CEO";
 export const COMPANY_NAME = "ADAPT Technologies";
+export const PARENT_COMPANY_NAME = "ADAPT Group of Companies";
+export const COMPANY_IDENTITY = "ADAPT Group of Companies is the parent organisation, with ADAPT Technologies as its technology division.";
 export const LOCATION = "Lesotho";
 
 export const BRAND_TAGLINE = "Intelligent Solutions. Real Impact.";
@@ -363,6 +365,11 @@ export const ROADMAP_DEFAULT = {
 };
 
 export const SEO_KEYWORDS = [
+  "ADAPT Group of Companies",
+  "ADAPT Group Lesotho",
+  "ADAPT Technologies",
+  "ADAPT Technologies Lesotho",
+  "ADAPT Group official website",
   "technology company Lesotho",
   "AI company Lesotho",
   "software development Lesotho",
