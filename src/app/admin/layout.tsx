@@ -42,7 +42,7 @@ export default async function AdminLayout({
 
   return (
     <AdminShell
-      user={{ name: user.name, email: user.email, role: user.role.name }}
+      user={{ name: user.name, email: user.email, role: user.role.name, permissions: user.role.permissions }}
       unread={{
         messages: unreadMessages,
         investors: unreadInvestors,

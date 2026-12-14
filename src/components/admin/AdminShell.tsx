@@ -18,9 +18,11 @@ import {
   X,
   Inbox,
   ShieldCheck,
+  Receipt,
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { ROLE_LABELS } from "@/lib/constants";
+import { userHasPermission } from "@/lib/permissions";
 
 interface NavItem {
   href: string;
@@ -32,6 +34,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard.view" },
+  { href: "/admin/invoices", label: "Invoices", icon: Receipt, permission: "invoices.manage" },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, permission: "content.manage" },
   { href: "/admin/achievements", label: "Achievements", icon: Trophy, permission: "content.manage" },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone, permission: "content.manage" },
@@ -45,22 +48,12 @@ const NAV: NavItem[] = [
   { href: "/admin/settings", label: "Settings", icon: Settings, permission: "_all" },
 ];
 
-function hasPermission(role: string, perm: string): boolean {
-  if (perm === "_all") return true;
-  if (role === "SUPER_ADMIN") return true;
-  if (perm === "dashboard.view") return ["CONTENT_ADMIN", "COMMS_ADMIN"].includes(role);
-  if (perm === "content.manage" || perm === "media.manage") return role === "CONTENT_ADMIN";
-  if (perm === "comms.manage") return role === "COMMS_ADMIN";
-  if (perm === "users.manage" || perm === "security.manage") return false;
-  return false;
-}
-
 export function AdminShell({
   user,
   unread,
   children,
 }: {
-  user: { name: string; email: string; role: string };
+  user: { name: string; email: string; role: string; permissions?: string[] };
   unread: { messages: number; investors: number; security: number; communications: number };
   children: React.ReactNode;
 }) {
@@ -71,7 +64,9 @@ export function AdminShell({
 
   useEffect(() => setDrawer(false), [pathname]);
 
-  const items = NAV.filter((n) => hasPermission(user.role, n.permission));
+  const items = NAV.filter(
+    (n) => n.permission === "_all" || userHasPermission(user.role, n.permission, user.permissions),
+  );
   const badgeCount = (key?: NavItem["badgeKey"]) => (key ? unread[key] : 0);
 
   async function handleLogout() {

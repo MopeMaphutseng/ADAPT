@@ -4,6 +4,11 @@ import { verifySessionToken, SessionPayload } from "@/lib/session";
 import { sessionCookieName } from "@/lib/env";
 import { prisma } from "@/lib/db";
 import { passwordFingerprint } from "@/lib/password";
+import {
+  PERMISSIONS,
+  FOUNDER_ONLY_PERMISSIONS,
+  userHasPermission,
+} from "@/lib/permissions";
 import type { Role, User } from "@prisma/client";
 
 export class ApiError extends Error {
@@ -32,30 +37,7 @@ export async function requireSession(req: NextRequest): Promise<SessionPayload> 
   return session;
 }
 
-const SUPER = "SUPER_ADMIN";
-
-export const PERMISSIONS: Record<string, string[]> = {
-  SUPER_ADMIN: ["*"],
-  CONTENT_ADMIN: ["dashboard.view", "content.manage", "media.manage"],
-  COMMS_ADMIN: ["dashboard.view", "comms.manage"],
-};
-
-/** Permissions that exist only for the founder (SUPER_ADMIN). */
-export const FOUNDER_ONLY_PERMISSIONS = [
-  "security.manage",
-  "security.settings",
-  "admins.manage",
-];
-
-export function userHasPermission(
-  role: string,
-  permission: string,
-  permissions?: string[],
-): boolean {
-  if (role === SUPER) return true;
-  const granted = permissions && permissions.length > 0 ? permissions : PERMISSIONS[role] ?? [];
-  return granted.includes(permission) || granted.includes("*");
-}
+export { PERMISSIONS, FOUNDER_ONLY_PERMISSIONS, userHasPermission };
 
 /**
  * Enforce a permission. `role` and `grantedPermissions` MUST come from a

@@ -30,24 +30,28 @@ model Role {
 }
 
 model User {
-  id                    String                @id @default(cuid())
-  email                 String                @unique
+  id                    String                   @id @default(cuid())
+  email                 String                   @unique
   passwordHash          String
   name                  String
-  active                Boolean               @default(true)
+  active                Boolean                  @default(true)
   lastLoginAt           DateTime?
   roleId                String
-  role                  Role                  @relation(fields: [roleId], references: [id])
-  mediaUploads          Media[]               @relation("MediaUploader")
+  role                  Role                     @relation(fields: [roleId], references: [id])
+  mediaUploads          Media[]                  @relation("MediaUploader")
   activityLogs          ActivityLog[]
   updatedSettings       SiteSetting[]
-  assignedConversations Conversation[]        @relation("ConversationAssignee")
-  conversationMessages  ConversationMessage[] @relation("ConversationMessageAuthor")
-  securityAlerts        SecurityAlert[]       @relation("SecurityAlertUser")
-  acknowledgedAlerts    SecurityAlert[]       @relation("SecurityAlertAcknowledger")
-  securitySettings      SecuritySetting[]     @relation("SecuritySettingUpdater")
-  createdAt             DateTime              @default(now())
-  updatedAt             DateTime              @updatedAt
+  assignedConversations Conversation[]           @relation("ConversationAssignee")
+  conversationMessages  ConversationMessage[]    @relation("ConversationMessageAuthor")
+  securityAlerts        SecurityAlert[]          @relation("SecurityAlertUser")
+  acknowledgedAlerts    SecurityAlert[]          @relation("SecurityAlertAcknowledger")
+  securitySettings      SecuritySetting[]        @relation("SecuritySettingUpdater")
+  invoicesCreated       Invoice[]                @relation("InvoiceCreator")
+  paymentsRecorded      Payment[]                @relation("PaymentRecorder")
+  invoiceEvents         InvoiceEvent[]           @relation("InvoiceEventActor")
+  invoiceProfileUpdates InvoiceBusinessProfile[] @relation("InvoiceProfileUpdater")
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
 
   @@index([roleId])
 }
@@ -396,4 +400,256 @@ model SecuritySetting {
   updatedById String?
   updatedBy   User?    @relation("SecuritySettingUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
   updatedAt   DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Invoicing (private finance module — SUPER_ADMIN / invoices.manage only)
+// ---------------------------------------------------------------------------
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum DiscountType {
+  NONE
+  PERCENT
+  FIXED
+}
+
+enum ChargeType {
+  FIXED
+  PERCENT
+}
+
+model Customer {
+  id             String    @id @default(cuid())
+  name           String
+  company        String?
+  contactPerson  String?
+  email          String?
+  phone          String?
+  billingAddress String?
+  reference      String?
+  notes          String?
+  active         Boolean   @default(true)
+  invoices       Invoice[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([active])
+  @@index([name])
+}
+
+model Product {
+  id           String        @id @default(cuid())
+  name         String
+  description  String?
+  sku          String?
+  unitPrice    Decimal       @default(0) @db.Decimal(18, 2)
+  category     String?
+  active       Boolean       @default(true)
+  invoiceItems InvoiceItem[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([active])
+  @@index([category])
+}
+
+model Invoice {
+  id       String        @id @default(cuid())
+  number   String        @unique
+  status   InvoiceStatus @default(DRAFT)
+  currency String        @default("LSL")
+
+  issueDate    DateTime
+  dueDate      DateTime
+  paymentTerms String?
+  customerRef  String?
+  poNumber     String?
+
+  // Customer snapshot — frozen so later profile edits never rewrite history.
+  customerId             String?
+  customer               Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerName           String
+  customerCompany        String?
+  customerContactPerson  String?
+  customerEmail          String?
+  customerPhone          String?
+  customerBillingAddress String?
+  customerReference      String?
+
+  // Business snapshot — frozen per invoice.
+  businessName         String
+  businessAddress      String?
+  businessEmail        String?
+  businessPhone        String?
+  businessWebsite      String?
+  businessRegistration String?
+  businessTaxId        String?
+  businessLogoUrl      String?
+
+  // Narrative blocks.
+  notes               String?
+  paymentInstructions String?
+  terms               String?
+  warranty            String?
+  deliveryInfo        String?
+
+  // Recomputed server-side on every write. Stored in major currency units.
+  subtotal      Decimal @default(0) @db.Decimal(18, 2)
+  discountTotal Decimal @default(0) @db.Decimal(18, 2)
+  taxTotal      Decimal @default(0) @db.Decimal(18, 2)
+  chargesTotal  Decimal @default(0) @db.Decimal(18, 2)
+  total         Decimal @default(0) @db.Decimal(18, 2)
+  amountPaid    Decimal @default(0) @db.Decimal(18, 2)
+
+  sentAt      DateTime?
+  paidAt      DateTime?
+  cancelledAt DateTime?
+
+  idempotencyKey String? @unique
+
+  createdById String?
+  createdBy   User?   @relation("InvoiceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  items    InvoiceItem[]
+  charges  InvoiceCharge[]
+  payments Payment[]
+  events   InvoiceEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, issueDate])
+  @@index([dueDate])
+  @@index([customerId])
+  @@index([createdAt])
+}
+
+model InvoiceItem {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  position      Int          @default(0)
+  description   String
+  quantity      Decimal      @default(1) @db.Decimal(18, 3)
+  unitPrice     Decimal      @default(0) @db.Decimal(18, 2)
+  discountType  DiscountType @default(NONE)
+  discountValue Decimal      @default(0) @db.Decimal(12, 4)
+  taxRate       Decimal      @default(0) @db.Decimal(9, 4)
+
+  lineSubtotal Decimal @default(0) @db.Decimal(18, 2)
+  lineDiscount Decimal @default(0) @db.Decimal(18, 2)
+  lineTax      Decimal @default(0) @db.Decimal(18, 2)
+  lineTotal    Decimal @default(0) @db.Decimal(18, 2)
+
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([invoiceId, position])
+}
+
+model InvoiceCharge {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  position Int        @default(0)
+  label    String
+  type     ChargeType @default(FIXED)
+  value    Decimal    @default(0) @db.Decimal(12, 4)
+  taxable  Boolean    @default(false)
+  taxRate  Decimal    @default(0) @db.Decimal(9, 4)
+
+  amount    Decimal @default(0) @db.Decimal(18, 2)
+  taxAmount Decimal @default(0) @db.Decimal(18, 2)
+  total     Decimal @default(0) @db.Decimal(18, 2)
+
+  @@index([invoiceId, position])
+}
+
+model Payment {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  amount    Decimal  @db.Decimal(18, 2)
+  paidAt    DateTime @default(now())
+  method    String?
+  reference String?
+  note      String?
+
+  createdById String?
+  createdBy   User?   @relation("PaymentRecorder", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([invoiceId, paidAt])
+}
+
+model InvoiceEvent {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  action  String
+  detail  String?
+  meta    Json?
+  actorId String?
+  actor   User?   @relation("InvoiceEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  ip      String?
+
+  createdAt DateTime @default(now())
+
+  @@index([invoiceId, createdAt])
+}
+
+model InvoiceBusinessProfile {
+  id String @id @default("default")
+
+  name               String
+  address            String?
+  email              String?
+  phone              String?
+  website            String?
+  registrationNumber String?
+  taxId              String?
+  logoUrl            String?
+
+  bankName          String?
+  bankAccountName   String?
+  bankAccountNumber String?
+  bankBranch        String?
+  bankSwift         String?
+  mobileMoney       String?
+  paymentReference  String?
+  paymentNotes      String?
+
+  defaultCurrency     String  @default("LSL")
+  defaultPaymentTerms String?
+  defaultTaxRate      Decimal @default(0) @db.Decimal(9, 4)
+  defaultNotes        String?
+  defaultTerms        String?
+  defaultWarranty     String?
+  defaultDeliveryInfo String?
+
+  updatedById String?
+  updatedBy   User?   @relation("InvoiceProfileUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model InvoiceCounter {
+  id        String   @id
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
 }

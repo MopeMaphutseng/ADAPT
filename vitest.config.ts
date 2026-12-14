@@ -14,8 +14,9 @@ export default defineConfig({
     environment: "node",
     globals: true,
     include: ["tests/**/*.test.ts"],
-    testTimeout: 20000,
-    hookTimeout: 30000,
+    // bcryptjs at cost 12 is CPU-bound and can be slow on constrained CI hosts.
+    testTimeout: 60000,
+    hookTimeout: 60000,
     env: {
       DATABASE_URL: TEST_DB,
       SESSION_SECRET: process.env.SESSION_SECRET ?? "test-only-session-secret-please-change",

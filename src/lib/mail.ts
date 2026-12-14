@@ -2,11 +2,18 @@ import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { getEnv, contactEmail } from "@/lib/env";
 
+interface MailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+}
+
 interface MailOptions {
   to: string;
   subject: string;
   text: string;
   html?: string;
+  attachments?: MailAttachment[];
 }
 
 let transporter: Transporter | null = null;
@@ -70,6 +77,7 @@ export async function sendNotificationMail(opts: MailOptions): Promise<boolean> 
       subject,
       text: opts.text,
       html: opts.html,
+      attachments: opts.attachments,
     });
     console.log("[mail:sent] to=%s subject=%s", to, subject);
     return true;
