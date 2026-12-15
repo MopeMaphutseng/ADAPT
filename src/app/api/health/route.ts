@@ -28,6 +28,7 @@ export async function GET() {
       database,
       invoiceMigrated,
       smtpConfigured: Boolean(getEnv("SMTP_HOST")),
+      siteRole: getEnv("SITE_ROLE", "public"),
     },
     { headers: { "Cache-Control": "no-store" } },
   );
