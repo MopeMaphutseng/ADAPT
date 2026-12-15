@@ -14,10 +14,19 @@ export async function GET() {
     database = false;
   }
 
+  let invoiceMigrated = false;
+  try {
+    await prisma.invoiceBusinessProfile.count();
+    invoiceMigrated = true;
+  } catch {
+    invoiceMigrated = false;
+  }
+
   return NextResponse.json(
     {
-      ok: database,
+      ok: database && invoiceMigrated,
       database,
+      invoiceMigrated,
       smtpConfigured: Boolean(getEnv("SMTP_HOST")),
     },
     { headers: { "Cache-Control": "no-store" } },
