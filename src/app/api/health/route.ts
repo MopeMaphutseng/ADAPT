@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getEnv } from "@/lib/env";
+import { verifySmtpConnection } from "@/lib/mail";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,12 +23,16 @@ export async function GET() {
     invoiceMigrated = false;
   }
 
+  const smtpConfigured = Boolean(getEnv("SMTP_HOST"));
+  const smtpConnected = smtpConfigured ? await verifySmtpConnection() : false;
+
   return NextResponse.json(
     {
-      ok: database && invoiceMigrated,
+      ok: database && invoiceMigrated && smtpConnected,
       database,
       invoiceMigrated,
-      smtpConfigured: Boolean(getEnv("SMTP_HOST")),
+      smtpConfigured,
+      smtpConnected,
       siteRole: getEnv("SITE_ROLE", "public"),
     },
     { headers: { "Cache-Control": "no-store" } },

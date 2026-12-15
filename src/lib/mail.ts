@@ -87,6 +87,22 @@ export async function sendNotificationMail(opts: MailOptions): Promise<boolean> 
   }
 }
 
+export async function verifySmtpConnection(): Promise<boolean> {
+  const t = getTransporter();
+  if (!t) return false;
+  try {
+    await Promise.race([
+      t.verify(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("SMTP verify timeout")), 5000),
+      ),
+    ]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function notificationAddress(): string {
   return getEnv("CONTACT_EMAIL", contactEmail());
 }
