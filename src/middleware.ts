@@ -48,7 +48,12 @@ export async function middleware(req: NextRequest) {
   }
 
   // Admin pages (except the login page) — require a session.
-  const isAdminPage = /^\/admin(\/|$)/.test(pathname) && pathname !== "/admin/login";
+  const publicAuthPages = new Set([
+    "/admin/login",
+    "/admin/forgot-password",
+    "/admin/reset-password",
+  ]);
+  const isAdminPage = /^\/admin(\/|$)/.test(pathname) && !publicAuthPages.has(pathname);
   if (isAdminPage && !authed) {
     const loginUrl = new URL("/admin/login", req.url);
     loginUrl.searchParams.set("next", pathname);
