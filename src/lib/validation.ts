@@ -29,6 +29,22 @@ export const loginSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters.").max(200),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address.").max(160),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(20, "Invalid reset link.").max(200),
+  password: z
+    .string()
+    .min(12, "Use at least 12 characters.")
+    .max(128, "Password is too long.")
+    .regex(/[A-Z]/, "Include at least one uppercase letter.")
+    .regex(/[a-z]/, "Include at least one lowercase letter.")
+    .regex(/\d/, "Include at least one number.")
+    .regex(/[^A-Za-z0-9]/, "Include at least one symbol."),
+});
+
 export const idParam = z.string().min(1, "Missing id.").or(z.object({ id: z.string().min(1, "Missing id.") }));
 
 export function parseDateParam(v: unknown): Date | null {

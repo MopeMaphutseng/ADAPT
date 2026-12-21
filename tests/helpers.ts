@@ -11,6 +11,7 @@ import { sessionCookieName } from "@/lib/env";
 
 async function wipe() {
   await prisma.$transaction([
+    prisma.passwordResetToken.deleteMany(),
     prisma.proposalEvent.deleteMany(),
     prisma.proposalLetter.deleteMany(),
     prisma.proposalProfile.deleteMany(),

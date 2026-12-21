@@ -83,6 +83,11 @@ export default function AdminLoginPage() {
               </button>
             </div>
           </div>
+          <div className="flex justify-end">
+            <Link href="/admin/forgot-password" className="text-xs text-accent-300 hover:underline">
+              Forgot password?
+            </Link>
+          </div>
           {error ? (
             <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert">
               <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
