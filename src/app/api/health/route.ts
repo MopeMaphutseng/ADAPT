@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { verifySmtpConnection } from "@/lib/mail";
+import { getProviderConfigs } from "@/lib/ai/providers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export async function GET() {
 
   const smtpConfigured = Boolean(getEnv("SMTP_HOST"));
   const smtpConnected = smtpConfigured ? await verifySmtpConnection() : false;
+  const openaiConfigured = getProviderConfigs().some((c) => c.name === "openai");
 
   return NextResponse.json(
     {
@@ -33,6 +35,7 @@ export async function GET() {
       invoiceMigrated,
       smtpConfigured,
       smtpConnected,
+      openaiConfigured,
       siteRole: getEnv("SITE_ROLE", "public"),
     },
     { headers: { "Cache-Control": "no-store" } },

@@ -35,6 +35,7 @@ export const proposalInputSchema = z.object({
   bespokeScope: optionalText(4000),
   desiredOutcome: optionalText(1000),
   callToAction: optionalText(1000),
+  useAi: z.boolean().optional().default(true),
 });
 
 export const proposalUpdateSchema = z.object({

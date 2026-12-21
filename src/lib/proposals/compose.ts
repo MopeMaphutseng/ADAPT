@@ -22,6 +22,7 @@ export interface ComposeProposalInput {
   bespokeScope: string;
   desiredOutcome: string;
   callToAction: string;
+  useAi?: boolean;
 }
 
 export interface ComposedProposal {

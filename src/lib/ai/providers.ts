@@ -65,6 +65,7 @@ async function chatCompletion(
   cfg: ProviderConfig,
   messages: ChatMessage[],
   timeoutMs = 20000,
+  maxTokens = 400,
 ): Promise<string> {
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), timeoutMs);
@@ -80,7 +81,7 @@ async function chatCompletion(
         messages,
         temperature: 0.2,
         top_p: 0.9,
-        max_tokens: 400,
+        max_tokens: maxTokens,
         response_format: { type: "json_object" },
       }),
       signal: controller.signal,
@@ -101,12 +102,18 @@ async function chatCompletion(
 
 export async function completeWithFallback(
   messages: ChatMessage[],
+  options: { timeoutMs?: number; maxTokens?: number } = {},
 ): Promise<ProviderCompletion> {
   const configs = getProviderConfigs();
   const errors: unknown[] = [];
   for (const c of configs) {
     try {
-      const content = await chatCompletion(c, messages);
+      const content = await chatCompletion(
+        c,
+        messages,
+        options.timeoutMs ?? 20000,
+        options.maxTokens ?? 400,
+      );
       return { content, provider: c.name };
     } catch (e) {
       errors.push(e);

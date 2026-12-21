@@ -13,6 +13,7 @@ import {
   PRIMARY_EMAIL,
 } from "@/lib/constants";
 import { buildFullText, composeProposalLetter } from "@/lib/proposals/compose";
+import { draftProposalWithAi } from "@/lib/proposals/ai";
 import type {
   ProposalDetailDto,
   ProposalEventDto,
@@ -209,6 +210,7 @@ export interface CreateProposalInput {
   bespokeScope: string;
   desiredOutcome: string;
   callToAction: string;
+  useAi?: boolean;
 }
 
 export async function createProposal(
@@ -228,7 +230,10 @@ export async function createProposal(
   }
 
   const profile = await getProposalProfile();
-  const composed = composeProposalLetter({ ...input, profile });
+  const fallback = composeProposalLetter({ ...input, profile });
+  const ai = await draftProposalWithAi({ ...input, profile }, fallback);
+  const composed = ai?.composed ?? fallback;
+  const drafting = ai ? `AI drafting by ${ai.provider}.` : "Deterministic drafting.";
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -271,7 +276,7 @@ export async function createProposal(
           events: {
             create: {
               action: "proposal.create",
-              detail: `Draft proposal created for ${input.companyName}.`,
+              detail: `${drafting} Draft proposal created for ${input.companyName}.`,
               actorId: userId,
               ip,
             },

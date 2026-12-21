@@ -30,6 +30,7 @@ export function ProposalForm() {
     bespokeScope: "",
     desiredOutcome: "",
     callToAction: "",
+    useAi: true,
   });
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
@@ -274,7 +275,18 @@ export function ProposalForm() {
         </div>
       </section>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <label className="flex max-w-2xl items-start gap-3 text-sm text-slate-400">
+          <input
+            type="checkbox"
+            className="mt-1 accent-cyan-500"
+            checked={form.useAi}
+            onChange={(e) => set("useAi", e.target.checked)}
+          />
+          <span>
+            Use ChatGPT to polish the draft. It only sees this brief and the ADAPT service catalogue, never your admin account. Every word stays editable and approval-gated.
+          </span>
+        </label>
         <button type="submit" className="btn-primary" disabled={saving}>
           {saving ? "Writing…" : "Write proposal"}
         </button>
