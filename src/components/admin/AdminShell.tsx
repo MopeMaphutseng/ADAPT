@@ -19,6 +19,7 @@ import {
   Inbox,
   ShieldCheck,
   Receipt,
+  FileText,
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { ROLE_LABELS } from "@/lib/constants";
@@ -35,6 +36,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard.view" },
   { href: "/admin/invoices", label: "Invoices", icon: Receipt, permission: "invoices.manage" },
+  { href: "/admin/proposals", label: "Proposal Letters", icon: FileText, permission: "proposals.manage" },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, permission: "content.manage" },
   { href: "/admin/achievements", label: "Achievements", icon: Trophy, permission: "content.manage" },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone, permission: "content.manage" },

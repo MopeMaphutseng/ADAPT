@@ -14,6 +14,7 @@ export const FOUNDER_ONLY_PERMISSIONS = [
   "security.settings",
   "admins.manage",
   "invoices.manage",
+  "proposals.manage",
 ];
 
 /**
