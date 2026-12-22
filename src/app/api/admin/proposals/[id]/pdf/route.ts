@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleRouteError, requireAdminUser, ApiError } from "@/lib/api-auth";
+import { json, handleRouteError, requireAdminUser, ApiError } from "@/lib/api-auth";
 import { idParam } from "@/lib/validation";
 import { getProposal, serializeProposalDetail } from "@/lib/proposals/service";
 import { resolveInvoiceLogo } from "@/lib/invoices/logo";
@@ -35,6 +35,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       },
     });
   } catch (err) {
-    return handleRouteError(err);
+    if (err instanceof ApiError) return handleRouteError(err);
+    console.error("[proposal-pdf]", err);
+    const detail = err instanceof Error ? err.message.slice(0, 240) : "Unknown error";
+    return json({ ok: false, error: `PDF generation failed: ${detail}` }, 500);
   }
 }
