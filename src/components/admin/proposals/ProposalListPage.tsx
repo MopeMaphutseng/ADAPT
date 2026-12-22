@@ -146,9 +146,15 @@ export function ProposalListPage() {
               </thead>
               <tbody className="divide-y divide-slate-800">
                 {data.rows.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-900/40">
+                  <tr
+                    key={row.id}
+                    className="cursor-pointer hover:bg-slate-900/40"
+                    onClick={() => {
+                      window.location.assign(`/admin/proposals/${row.id}`);
+                    }}
+                  >
                     <td className="px-4 py-3 font-mono text-xs text-slate-400">
-                      <Link href={`/admin/proposals/${row.id}`} className="hover:text-accent-300">
+                      <Link href={`/admin/proposals/${row.id}`} className="hover:text-accent-300" onClick={(e) => e.stopPropagation()}>
                         {row.number}
                       </Link>
                     </td>
