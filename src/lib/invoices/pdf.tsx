@@ -9,6 +9,9 @@ import {
 } from "@react-pdf/renderer";
 import type { InvoiceDetail, InvoiceProfileDto } from "@/lib/invoices/dto";
 import { formatMoney, toCents } from "@/lib/invoices/money";
+import { ensurePdfStandardFonts } from "@/lib/pdf/standard-fonts";
+
+ensurePdfStandardFonts();
 
 const COLORS = {
   ink: "#0f172a",

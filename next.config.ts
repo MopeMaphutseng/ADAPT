@@ -30,6 +30,7 @@ const noStore = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  serverExternalPackages: ["pdfkit"],
   images: {
     formats: ["image/avif", "image/webp"],
     // Never optimise SVG (defence-in-depth for image-optimiser RCEs).

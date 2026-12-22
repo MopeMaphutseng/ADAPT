@@ -2,6 +2,9 @@ import React from "react";
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import type { ProposalDetailDto } from "@/lib/proposals/dto";
 import { getProposalTheme } from "@/lib/proposals/themes";
+import { ensurePdfStandardFonts } from "@/lib/pdf/standard-fonts";
+
+ensurePdfStandardFonts();
 
 function isHeading(text: string): boolean {
   return /^(WHAT WE CAN DELIVER|WHY ADAPT TECHNOLOGIES|PROPOSED NEXT STEPS|WHY THIS MATTERS|OUR APPROACH|SCOPE|DELIVERABLES|NEXT STEPS|WAY FORWARD|TIMELINE|PLAN)$/i.test(

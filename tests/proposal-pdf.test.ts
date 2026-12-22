@@ -1,4 +1,3 @@
-// react-pdf document renderer
 import { describe, expect, it } from "vitest";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { resolveInvoiceLogo } from "@/lib/invoices/logo";
