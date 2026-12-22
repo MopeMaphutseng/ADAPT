@@ -1,5 +1,10 @@
 import { sanitizeHeader } from "@/lib/mail";
-import { buildFullText, type ComposedProposal, type ComposeProposalInput } from "@/lib/proposals/compose";
+import {
+  buildFullText,
+  buildTemplateFullText,
+  type ComposedProposal,
+  type ComposeProposalInput,
+} from "@/lib/proposals/compose";
 
 type SectionKey = "subject" | "greeting" | "opening" | "value" | "services" | "whyUs" | "nextSteps" | "closing" | "signature";
 
@@ -17,8 +22,8 @@ interface ExistingLetter {
 const HEADINGS: Array<{ key: SectionKey; pattern: RegExp }> = [
   { key: "subject", pattern: /^(subject|re|title)\s*[:—-]/i },
   { key: "greeting", pattern: /^dear\b/i },
-  { key: "value", pattern: /^(why this matters|value|approach|solution|what we can deliver|the opportunity|opportunity|proposed approach)\b/i },
-  { key: "services", pattern: /^(services|service|scope|deliverables|what we will deliver|what we can provide|solution scope)\b/i },
+  { key: "value", pattern: /^(why this matters|value|approach|solution|the opportunity|opportunity|proposed approach)\b/i },
+  { key: "services", pattern: /^(what we can deliver|services|service|scope|deliverables|what we will deliver|what we can provide|solution scope)\b/i },
   { key: "whyUs", pattern: /^(why adapt|why us|our advantage|our experience|proof|credibility|track record)\b/i },
   { key: "nextSteps", pattern: /^(next steps|timeline|plan|schedule|proposed next steps|way forward|implementation)\b/i },
   { key: "closing", pattern: /^(closing|conclusion|final thoughts|in closing)\b/i },
@@ -155,6 +160,29 @@ export function composeFromExistingLetter(
   return {
     ...parts,
     fullText: buildFullText(input.profile, parts),
+    services: fallback.services,
+  };
+}
+
+export function composeFromTemplateLetter(
+  input: ComposeProposalInput,
+  fallback: ComposedProposal,
+): ComposedProposal {
+  const template = parseExistingLetter(input.sourceLetter ?? "");
+  const parts = {
+    subject: sanitizeHeader(template.subject || fallback.subject, fallback.subject).slice(0, 300) || fallback.subject,
+    greeting: clean(template.greeting || fallback.greeting, 300) || fallback.greeting,
+    opening: clean(template.opening, 8000),
+    valueBlock: clean(template.value, 12000),
+    servicesBlock: clean(template.services, 20000),
+    whyUsBlock: clean(template.whyUs, 12000),
+    nextStepsBlock: clean(template.nextSteps, 12000),
+    closing: clean(template.closing, 6000),
+  };
+
+  return {
+    ...parts,
+    fullText: buildTemplateFullText(input.profile, parts),
     services: fallback.services,
   };
 }

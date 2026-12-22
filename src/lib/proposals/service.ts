@@ -14,7 +14,8 @@ import {
 } from "@/lib/constants";
 import { buildFullText, composeProposalLetter } from "@/lib/proposals/compose";
 import { draftProposalWithAi } from "@/lib/proposals/ai";
-import { composeFromExistingLetter } from "@/lib/proposals/refine";
+import { composeFromExistingLetter, composeFromTemplateLetter } from "@/lib/proposals/refine";
+import { getProposalTemplate, renderProposalTemplate } from "@/lib/proposals/templates";
 import { normalizeProposalTheme } from "@/lib/proposals/themes";
 import { DEFAULT_INVOICE_LOGO, getInvoiceProfile } from "@/lib/invoices/service";
 import type {
@@ -231,6 +232,7 @@ export interface CreateProposalInput {
   companyContext: string;
   opportunity: string;
   sourceLetter?: string;
+  templateId?: string;
   tone: "executive" | "confident" | "partnership";
   relationship: "new" | "existing" | "referral";
   selectedServiceIds: string[];
@@ -261,15 +263,26 @@ export async function createProposal(
   const theme = normalizeProposalTheme(input.theme || profile.theme);
   const composeInput = { ...input, profile, theme };
   const fallback = composeProposalLetter(composeInput);
-  const sourceLetter = cleanSourceLetter(input.sourceLetter);
-  const refined = sourceLetter ? composeFromExistingLetter(composeInput, fallback) : null;
+  const template = input.templateId ? getProposalTemplate(input.templateId) : undefined;
+  const templateLetter =
+    template && template.body
+      ? cleanSourceLetter(renderProposalTemplate(template.id, { ...input, profile }))
+      : "";
+  const sourceLetter = templateLetter || cleanSourceLetter(input.sourceLetter);
+  const refined = templateLetter
+    ? composeFromTemplateLetter({ ...composeInput, sourceLetter: templateLetter }, fallback)
+    : sourceLetter
+      ? composeFromExistingLetter(composeInput, fallback)
+      : null;
   const ai = refined ? null : await draftProposalWithAi(composeInput, fallback);
   const composed = refined ?? ai?.composed ?? fallback;
-  const drafting = refined
-    ? "Refined from the letter you supplied, combined with the ADAPT profile and service catalogue."
-    : ai
-      ? `AI drafting by ${ai.provider}.`
-      : "Deterministic drafting.";
+  const drafting = templateLetter
+    ? `Built from the ${template?.label} letter template and ADAPT profile.`
+    : refined
+      ? "Refined from the letter you supplied, combined with the ADAPT profile and service catalogue."
+      : ai
+        ? `AI drafting by ${ai.provider}.`
+        : "Deterministic drafting.";
 
   try {
     return await prisma.$transaction(async (tx) => {

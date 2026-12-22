@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isSafeUrlOrPath } from "@/lib/safe-url";
 import { PROPOSAL_SERVICE_MAP } from "@/lib/proposals/catalog";
+import { PROPOSAL_TEMPLATE_MAP } from "@/lib/proposals/templates";
 
 const optionalText = (max: number) =>
   z.string().trim().max(max, "This field is too long.").optional().default("");
@@ -27,6 +28,11 @@ export const proposalInputSchema = z.object({
   companyContext: optionalText(3000),
   opportunity: optionalText(3000),
   sourceLetter: optionalText(30000),
+  templateId: z
+    .string()
+    .trim()
+    .refine((value) => PROPOSAL_TEMPLATE_MAP.has(value), "Unknown letter template.")
+    .optional(),
   tone: z.enum(["executive", "confident", "partnership"]).default("executive"),
   relationship: z.enum(["new", "existing", "referral"]).default("new"),
   theme: z.enum(["adapt", "midnight", "forest", "sunset", "graphite"]).default("adapt"),

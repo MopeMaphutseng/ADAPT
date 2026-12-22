@@ -67,20 +67,19 @@ function list(items: string[]): string {
   return items.filter(Boolean).map((item) => `- ${line(item)}`).join("\n");
 }
 
-export function buildFullText(
-  profile: ProposalProfileDto,
-  parts: {
-    subject: string;
-    greeting: string;
-    opening: string;
-    valueBlock: string;
-    servicesBlock: string;
-    whyUsBlock: string;
-    nextStepsBlock: string;
-    closing: string;
-  },
-): string {
-  const signature = [
+export type ProposalLetterParts = {
+  subject: string;
+  greeting: string;
+  opening: string;
+  valueBlock: string;
+  servicesBlock: string;
+  whyUsBlock: string;
+  nextStepsBlock: string;
+  closing: string;
+};
+
+function signatureFor(profile: ProposalProfileDto): string {
+  return [
     "Kind regards,",
     profile.signatureName,
     profile.signatureTitle,
@@ -91,7 +90,15 @@ export function buildFullText(
   ]
     .filter(Boolean)
     .join("\n");
+}
 
+function section(heading: string | null, body: string): string[] {
+  const value = block(body);
+  if (!value) return [];
+  return heading ? [heading, value, ""] : [value, ""];
+}
+
+export function buildFullText(profile: ProposalProfileDto, parts: ProposalLetterParts): string {
   return [
     parts.subject,
     "",
@@ -99,20 +106,29 @@ export function buildFullText(
     "",
     parts.opening,
     "",
-    parts.valueBlock,
-    "",
-    "WHAT WE CAN DELIVER",
-    parts.servicesBlock,
-    "",
-    "WHY ADAPT TECHNOLOGIES",
-    parts.whyUsBlock,
-    "",
-    "PROPOSED NEXT STEPS",
-    parts.nextStepsBlock,
-    "",
-    parts.closing,
-    "",
-    signature,
+    ...section(null, parts.valueBlock),
+    ...section("WHAT WE CAN DELIVER", parts.servicesBlock),
+    ...section("WHY ADAPT TECHNOLOGIES", parts.whyUsBlock),
+    ...section("PROPOSED NEXT STEPS", parts.nextStepsBlock),
+    ...section(null, parts.closing),
+    signatureFor(profile),
+  ]
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export function buildTemplateFullText(profile: ProposalProfileDto, parts: ProposalLetterParts): string {
+  return [
+    ...section(null, parts.subject),
+    ...section(null, parts.greeting),
+    ...section(null, parts.opening),
+    ...section("WHY THIS MATTERS", parts.valueBlock),
+    ...section("WHAT WE CAN DELIVER", parts.servicesBlock),
+    ...section("WHY ADAPT TECHNOLOGIES", parts.whyUsBlock),
+    ...section("PROPOSED NEXT STEPS", parts.nextStepsBlock),
+    ...section(null, parts.closing),
+    signatureFor(profile),
   ]
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")

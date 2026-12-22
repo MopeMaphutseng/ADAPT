@@ -9,6 +9,7 @@ import {
   proposalInputSchema,
   validateServiceSelection,
 } from "@/lib/proposals/validation";
+import { getProposalTemplate } from "@/lib/proposals/templates";
 
 export const runtime = "nodejs";
 
@@ -71,7 +72,18 @@ export async function POST(req: NextRequest) {
     assertSameOrigin(req);
 
     const body = await req.json().catch(() => null);
-    const parsed = proposalInputSchema.safeParse(body);
+    const raw = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    const template = typeof raw.templateId === "string" ? getProposalTemplate(raw.templateId) : undefined;
+    const merged = template
+      ? {
+          tone: template.tone,
+          relationship: template.relationship,
+          theme: template.theme,
+          selectedServiceIds: [...template.recommendedServiceIds],
+          ...raw,
+        }
+      : raw;
+    const parsed = proposalInputSchema.safeParse(merged);
     if (!parsed.success) {
       return json(
         { ok: false, error: "Please review the proposal brief and try again.", issues: parsed.error.issues },
