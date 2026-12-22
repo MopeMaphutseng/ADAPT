@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, apiGet, ClientError } from "@/lib/client";
 import { Field } from "@/components/admin/fields";
 import { ErrorBanner } from "@/components/admin/proposals/ProposalBits";
 import type { ProposalProfileDto } from "@/lib/proposals/dto";
+import { PROPOSAL_THEMES } from "@/lib/proposals/themes";
 
 function lines(value: string[]): string {
   return value.join("\n");
@@ -22,6 +23,8 @@ export function ProposalSettingsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -39,6 +42,43 @@ export function ProposalSettingsPage() {
 
   function set<K extends keyof ProposalProfileDto>(key: K, value: ProposalProfileDto[K]) {
     setProfile((prev) => (prev ? { ...prev, [key]: value } : prev));
+  }
+
+  async function uploadLogo(file: File) {
+    setUploading(true);
+    setError("");
+    setNotice("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const updated = await api<ProposalProfileDto>("/api/admin/proposals/profile/logo", {
+        formData: fd,
+      });
+      setProfile(updated);
+      setNotice("Company picture uploaded. New letters will use it in their PDFs.");
+    } catch (err) {
+      setError(err instanceof ClientError ? err.message : "Could not upload the company picture.");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function removeLogo() {
+    if (!window.confirm("Remove the company picture from proposal letters?")) return;
+    setUploading(true);
+    setError("");
+    try {
+      const updated = await api<ProposalProfileDto>("/api/admin/proposals/profile/logo", {
+        method: "DELETE",
+      });
+      setProfile(updated);
+      setNotice("Company picture removed.");
+    } catch (err) {
+      setError(err instanceof ClientError ? err.message : "Could not remove the company picture.");
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function save() {
@@ -133,6 +173,20 @@ export function ProposalSettingsPage() {
               placeholder="https://adapttechnologies.co.za"
             />
           </Field>
+          <Field id="theme" label="Default letter colour">
+            <select
+              id="theme"
+              className="input"
+              value={profile.theme}
+              onChange={(e) => set("theme", e.target.value as ProposalProfileDto["theme"])}
+            >
+              {PROPOSAL_THEMES.map((theme) => (
+                <option key={theme.id} value={theme.id}>
+                  {theme.label}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Field id="logoUrl" label="Logo URL or path" hint="Internal / path or public http(s) URL. Used in PDFs.">
             <input
               id="logoUrl"
@@ -142,6 +196,45 @@ export function ProposalSettingsPage() {
               placeholder="/invoice-logo.png"
             />
           </Field>
+          <div className="md:col-span-2 rounded-lg border border-slate-800 bg-ink-950 p-4">
+            <p className="text-sm font-medium text-white">Company picture</p>
+            <p className="mt-1 text-xs text-slate-500">
+              Upload the same image style used on invoices. It appears at the top of every proposal PDF.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {profile.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={profile.logoUrl}
+                  alt="Company logo preview"
+                  className="h-14 w-14 rounded border border-slate-800 bg-white object-contain p-1"
+                />
+              ) : null}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void uploadLogo(file);
+                }}
+              />
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+              >
+                {uploading ? "Uploading…" : "Upload picture"}
+              </button>
+              {profile.logoUrl ? (
+                <button type="button" className="btn-secondary" disabled={uploading} onClick={removeLogo}>
+                  Remove
+                </button>
+              ) : null}
+            </div>
+          </div>
         </div>
       </section>
 

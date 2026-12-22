@@ -678,8 +678,10 @@ model ProposalLetter {
   industry       String?
   companyContext String?
   opportunity    String?
+  sourceLetter   String?
   tone           String
   relationship   String
+  theme          String  @default("adapt")
 
   selectedServices String[] @default([])
   serviceSnapshot  Json?
@@ -755,6 +757,7 @@ model ProposalProfile {
   phone            String?
   website          String?
   logoUrl          String?
+  theme            String  @default("adapt")
 
   updatedById String?
   updatedBy   User?   @relation("ProposalProfileUpdater", fields: [updatedById], references: [id], onDelete: SetNull)

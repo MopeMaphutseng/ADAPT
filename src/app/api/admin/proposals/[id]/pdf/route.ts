@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { renderToBuffer } from "@react-pdf/renderer";
 import { handleRouteError, requireAdminUser, ApiError } from "@/lib/api-auth";
 import { idParam } from "@/lib/validation";
 import { getProposal, serializeProposalDetail } from "@/lib/proposals/service";
 import { resolveInvoiceLogo } from "@/lib/invoices/logo";
-import { ProposalDocument } from "@/lib/proposals/pdf";
+import { renderProposalPdf } from "@/lib/proposals/pdf-render";
 
 export const runtime = "nodejs";
 
@@ -21,11 +20,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     const letter = await getProposal(id);
     if (!letter) throw new ApiError(404, "Proposal not found.");
     const detail = serializeProposalDetail(letter);
-    const buffer = await renderToBuffer(
-      ProposalDocument({
-        detail,
-        logoUrl: (await resolveInvoiceLogo(detail.logoUrl)) ?? undefined,
-      }),
+    const buffer = await renderProposalPdf(
+      detail,
+      await resolveInvoiceLogo(detail.logoUrl),
     );
 
     const download = new URL(req.url).searchParams.get("download") === "1";

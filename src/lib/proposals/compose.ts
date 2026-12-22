@@ -16,6 +16,7 @@ export interface ComposeProposalInput {
   industry: string;
   companyContext: string;
   opportunity: string;
+  sourceLetter?: string;
   tone: ProposalTone;
   relationship: ProposalRelationship;
   selectedServiceIds: string[];

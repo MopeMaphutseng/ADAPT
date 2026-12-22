@@ -1,5 +1,7 @@
 import { escapeHtml } from "@/lib/mail";
+import { siteUrl } from "@/lib/env";
 import type { ProposalDetailDto } from "@/lib/proposals/dto";
+import { getProposalTheme } from "@/lib/proposals/themes";
 
 function paragraphs(value: string): string {
   return value
@@ -20,25 +22,49 @@ function formatDate(value: string | null): string {
   });
 }
 
+function logoSource(value: string): string {
+  const url = value.trim();
+  if (!url) return "";
+  if (/^https?:\/\//i.test(url)) return url;
+  if (url.startsWith("/")) return `${siteUrl()}${url}`;
+  return "";
+}
+
 export function composeProposalEmail(
   detail: ProposalDetailDto,
   message?: string,
 ): { text: string; html: string } {
+  const theme = getProposalTheme(detail.theme);
+  const logo = logoSource(detail.logoUrl);
   const intro = message?.trim() || `Please find proposal ${detail.number} attached.`;
   const text = [intro, "", detail.fullText].join("\n");
 
   const html = `<!doctype html>
 <html>
-  <body style="margin:0;padding:0;background:#f5f7fa;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f7fa;padding:24px 0;">
+  <body style="margin:0;padding:0;background:${theme.soft};font-family:Arial,Helvetica,sans-serif;color:${theme.ink};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${theme.soft};padding:24px 0;">
       <tr>
         <td align="center">
-          <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border:1px solid #dbe1ea;border-radius:8px;overflow:hidden;">
+          <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border:1px solid ${theme.accentSoft};border-radius:8px;overflow:hidden;">
             <tr>
-              <td style="background:#0f172a;padding:20px 28px;color:#ffffff;">
-                <div style="font-size:18px;font-weight:bold;letter-spacing:0.5px;">${escapeHtml(detail.senderName)}</div>
-                <div style="font-size:13px;opacity:0.9;margin-top:2px;">${escapeHtml(detail.senderTitle)} · ${escapeHtml(detail.companyName)}</div>
+              <td style="background:${theme.band};padding:20px 28px;color:#ffffff;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="vertical-align:middle;">
+                      <div style="font-size:18px;font-weight:bold;letter-spacing:0.5px;">${escapeHtml(detail.senderName)}</div>
+                      <div style="font-size:13px;opacity:0.9;margin-top:2px;">${escapeHtml(detail.senderTitle)} · ${escapeHtml(detail.companyName)}</div>
+                    </td>
+                    ${
+                      logo
+                        ? `<td align="right" style="vertical-align:middle;"><img src="${escapeHtml(logo)}" alt="${escapeHtml(detail.companyName)}" width="52" height="52" style="display:block;width:52px;height:52px;object-fit:contain;background:#ffffff;border-radius:4px;" /></td>`
+                        : ""
+                    }
+                  </tr>
+                </table>
               </td>
+            </tr>
+            <tr>
+              <td style="height:4px;background:${theme.accent};"></td>
             </tr>
             <tr>
               <td style="padding:24px 28px;">

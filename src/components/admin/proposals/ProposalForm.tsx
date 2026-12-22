@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api, ClientError } from "@/lib/client";
 import { Field } from "@/components/admin/fields";
 import { PROPOSAL_SERVICES } from "@/lib/proposals/catalog";
+import { PROPOSAL_THEMES } from "@/lib/proposals/themes";
 import { ErrorBanner } from "@/components/admin/proposals/ProposalBits";
 
 interface Created {
@@ -24,13 +25,15 @@ export function ProposalForm() {
     industry: "",
     companyContext: "",
     opportunity: "",
+    sourceLetter: "",
     tone: "executive",
     relationship: "new",
+    theme: "adapt",
     selectedServiceIds: [] as string[],
     bespokeScope: "",
     desiredOutcome: "",
     callToAction: "",
-    useAi: true,
+    useAi: false,
   });
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
@@ -74,7 +77,7 @@ export function ProposalForm() {
         <div>
           <h1 className="text-2xl font-semibold text-white">Write a proposal letter</h1>
           <p className="mt-1 max-w-3xl text-sm text-slate-400">
-            Give the brief. The system turns it into a structured, confident letter with ADAPT&apos;s brand voice, selected services, proof points and next steps. You can edit every line before approval.
+            Paste a letter you already wrote or give a short brief. The system combines it with ADAPT&apos;s brand profile, selected services, proof points and next steps into one polished letter. You can edit every line before approval.
           </p>
         </div>
         <button type="submit" className="btn-primary" disabled={saving}>
@@ -140,7 +143,7 @@ export function ProposalForm() {
               placeholder="e.g. Manufacturing, agriculture, higher education"
             />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-3">
             <Field id="tone" label="Tone">
               <select
                 id="tone"
@@ -165,8 +168,40 @@ export function ProposalForm() {
                 <option value="referral">Referral</option>
               </select>
             </Field>
+            <Field id="theme" label="Letter colour">
+              <select
+                id="theme"
+                className="input"
+                value={form.theme}
+                onChange={(e) => set("theme", e.target.value)}
+              >
+                {PROPOSAL_THEMES.map((theme) => (
+                  <option key={theme.id} value={theme.id}>
+                    {theme.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
           </div>
         </div>
+      </section>
+
+      <section className="card space-y-5 p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-accent-300">Your written letter</h2>
+        <Field
+          id="sourceLetter"
+          label="Already written letter"
+          hint="Optional. Paste your draft, including headings. We keep your wording, remove duplicate signatures and strengthen it with the profile, services and proof points you select."
+        >
+          <textarea
+            id="sourceLetter"
+            className="input min-h-56 font-mono text-xs leading-relaxed"
+            maxLength={30000}
+            value={form.sourceLetter}
+            onChange={(e) => set("sourceLetter", e.target.value)}
+            placeholder="Subject: ...\n\nDear ...\n\nYour existing letter..."
+          />
+        </Field>
       </section>
 
       <section className="card space-y-5 p-5">
@@ -188,13 +223,13 @@ export function ProposalForm() {
         <Field
           id="opportunity"
           label="The opportunity or problem"
-          required
-          hint="Be direct. This becomes the lead idea in the letter."
+          required={!form.sourceLetter.trim()}
+          hint="Be direct. This becomes the lead idea in the letter. Required only when you have not pasted a letter."
         >
           <textarea
             id="opportunity"
             className="input min-h-28"
-            required
+            required={!form.sourceLetter.trim()}
             maxLength={3000}
             value={form.opportunity}
             onChange={(e) => set("opportunity", e.target.value)}
@@ -276,17 +311,9 @@ export function ProposalForm() {
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <label className="flex max-w-2xl items-start gap-3 text-sm text-slate-400">
-          <input
-            type="checkbox"
-            className="mt-1 accent-cyan-500"
-            checked={form.useAi}
-            onChange={(e) => set("useAi", e.target.checked)}
-          />
-          <span>
-            Use ChatGPT to polish the draft. It only sees this brief and the ADAPT service catalogue, never your admin account. Every word stays editable and approval-gated.
-          </span>
-        </label>
+        <p className="max-w-2xl text-sm text-slate-400">
+          No AI subscription or API key is needed. Your draft is refined locally from the information above, then every word stays editable and approval-gated.
+        </p>
         <button type="submit" className="btn-primary" disabled={saving}>
           {saving ? "Writing…" : "Write proposal"}
         </button>

@@ -26,8 +26,10 @@ export const proposalInputSchema = z.object({
   industry: optionalText(160),
   companyContext: optionalText(3000),
   opportunity: optionalText(3000),
+  sourceLetter: optionalText(30000),
   tone: z.enum(["executive", "confident", "partnership"]).default("executive"),
   relationship: z.enum(["new", "existing", "referral"]).default("new"),
+  theme: z.enum(["adapt", "midnight", "forest", "sunset", "graphite"]).default("adapt"),
   selectedServiceIds: z
     .array(z.string().trim())
     .min(1, "Select at least one service.")
@@ -35,7 +37,7 @@ export const proposalInputSchema = z.object({
   bespokeScope: optionalText(4000),
   desiredOutcome: optionalText(1000),
   callToAction: optionalText(1000),
-  useAi: z.boolean().optional().default(true),
+  useAi: z.boolean().optional().default(false),
 });
 
 export const proposalUpdateSchema = z.object({
@@ -47,6 +49,7 @@ export const proposalUpdateSchema = z.object({
   whyUsBlock: z.string().trim().min(1, "Why ADAPT section is required.").max(12000),
   nextStepsBlock: z.string().trim().min(1, "Next steps are required.").max(12000),
   closing: z.string().trim().min(1, "Closing is required.").max(6000),
+  theme: z.enum(["adapt", "midnight", "forest", "sunset", "graphite"]).optional(),
 });
 
 export const proposalProfileSchema = z.object({
@@ -61,6 +64,7 @@ export const proposalProfileSchema = z.object({
   phone: optionalText(80),
   website: optionalUrl(),
   logoUrl: optionalUrl(),
+  theme: z.enum(["adapt", "midnight", "forest", "sunset", "graphite"]).default("adapt"),
 });
 
 export const sendProposalSchema = z.object({

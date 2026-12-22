@@ -1,11 +1,10 @@
 import { NextRequest } from "next/server";
-import { renderToBuffer } from "@react-pdf/renderer";
 import { json, handleRouteError, requireAdminUser, ApiError } from "@/lib/api-auth";
 import { assertSameOrigin } from "@/lib/csrf";
 import { logActivity } from "@/lib/audit";
 import { idParam } from "@/lib/validation";
 import { getEnv } from "@/lib/env";
-import { sendNotificationMail } from "@/lib/mail";
+import { getLastMailError, sendNotificationMail } from "@/lib/mail";
 import {
   getProposal,
   markProposalSent,
@@ -13,7 +12,7 @@ import {
 } from "@/lib/proposals/service";
 import { composeProposalEmail } from "@/lib/proposals/email";
 import { resolveInvoiceLogo } from "@/lib/invoices/logo";
-import { ProposalDocument } from "@/lib/proposals/pdf";
+import { renderProposalPdf } from "@/lib/proposals/pdf-render";
 import { sendProposalSchema } from "@/lib/proposals/validation";
 
 export const runtime = "nodejs";
@@ -48,12 +47,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     }
 
     const detail = serializeProposalDetail(letter);
-    const pdf = await renderToBuffer(
-      ProposalDocument({
-        detail,
-        logoUrl: (await resolveInvoiceLogo(detail.logoUrl)) ?? undefined,
-      }),
-    );
+    const pdf = await renderProposalPdf(detail, await resolveInvoiceLogo(detail.logoUrl));
     const email = composeProposalEmail(detail, parsed.data.message);
 
     const sent = await sendNotificationMail({
@@ -71,9 +65,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     });
 
     if (!sent) {
+      const mailError = getLastMailError();
       throw new ApiError(
         502,
-        "The email could not be sent. Check the SMTP configuration and try again, or download the PDF and send it manually.",
+        `The email could not be sent${mailError ? `: ${mailError}` : ""}. Check SMTP_FROM and the SMTP settings, or download the PDF and send it manually.`,
       );
     }
 

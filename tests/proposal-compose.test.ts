@@ -14,6 +14,7 @@ const profile: ProposalProfileDto = {
   phone: "+266 5000 0000",
   website: "https://adapttechnologies.co.za",
   logoUrl: "/invoice-logo.png",
+  theme: "adapt",
 };
 
 const brief = {

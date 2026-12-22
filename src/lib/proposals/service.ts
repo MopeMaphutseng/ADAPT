@@ -14,6 +14,8 @@ import {
 } from "@/lib/constants";
 import { buildFullText, composeProposalLetter } from "@/lib/proposals/compose";
 import { draftProposalWithAi } from "@/lib/proposals/ai";
+import { composeFromExistingLetter } from "@/lib/proposals/refine";
+import { normalizeProposalTheme } from "@/lib/proposals/themes";
 import type {
   ProposalDetailDto,
   ProposalEventDto,
@@ -37,7 +39,16 @@ const DEFAULT_PROFILE: ProposalProfileDto = {
   phone: "",
   website: "",
   logoUrl: "/invoice-logo.png",
+  theme: "adapt",
 };
+
+function cleanSourceLetter(value: string | null | undefined): string {
+  return String(value ?? "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+    .trim()
+    .slice(0, 30000);
+}
 
 export const proposalDetailInclude = {
   createdBy: { select: { name: true, email: true } },
@@ -64,6 +75,7 @@ export function serializeProfile(p: {
   phone: string | null;
   website: string | null;
   logoUrl: string | null;
+  theme: string;
 }): ProposalProfileDto {
   return {
     companyName: p.companyName,
@@ -77,6 +89,7 @@ export function serializeProfile(p: {
     phone: p.phone ?? "",
     website: p.website ?? "",
     logoUrl: p.logoUrl ?? "",
+    theme: normalizeProposalTheme(p.theme),
   };
 }
 
@@ -167,8 +180,10 @@ export function serializeProposalDetail(p: ProposalWithDetail): ProposalDetailDt
     industry: p.industry ?? "",
     companyContext: p.companyContext ?? "",
     opportunity: p.opportunity ?? "",
+    sourceLetter: p.sourceLetter ?? "",
     tone: p.tone,
     relationship: p.relationship,
+    theme: normalizeProposalTheme(p.theme),
     selectedServices: p.selectedServices,
     serviceSnapshot: parseSnapshot(p.serviceSnapshot),
     bespokeScope: p.bespokeScope ?? "",
@@ -204,12 +219,14 @@ export interface CreateProposalInput {
   industry: string;
   companyContext: string;
   opportunity: string;
+  sourceLetter?: string;
   tone: "executive" | "confident" | "partnership";
   relationship: "new" | "existing" | "referral";
   selectedServiceIds: string[];
   bespokeScope: string;
   desiredOutcome: string;
   callToAction: string;
+  theme?: "adapt" | "midnight" | "forest" | "sunset" | "graphite";
   useAi?: boolean;
 }
 
@@ -230,10 +247,18 @@ export async function createProposal(
   }
 
   const profile = await getProposalProfile();
-  const fallback = composeProposalLetter({ ...input, profile });
-  const ai = await draftProposalWithAi({ ...input, profile }, fallback);
-  const composed = ai?.composed ?? fallback;
-  const drafting = ai ? `AI drafting by ${ai.provider}.` : "Deterministic drafting.";
+  const theme = normalizeProposalTheme(input.theme || profile.theme);
+  const composeInput = { ...input, profile, theme };
+  const fallback = composeProposalLetter(composeInput);
+  const sourceLetter = cleanSourceLetter(input.sourceLetter);
+  const refined = sourceLetter ? composeFromExistingLetter(composeInput, fallback) : null;
+  const ai = refined ? null : await draftProposalWithAi(composeInput, fallback);
+  const composed = refined ?? ai?.composed ?? fallback;
+  const drafting = refined
+    ? "Refined from the letter you supplied, combined with the ADAPT profile and service catalogue."
+    : ai
+      ? `AI drafting by ${ai.provider}.`
+      : "Deterministic drafting.";
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -249,8 +274,10 @@ export async function createProposal(
           industry: input.industry || null,
           companyContext: input.companyContext || null,
           opportunity: input.opportunity || null,
+          sourceLetter: sourceLetter || null,
           tone: input.tone,
           relationship: input.relationship,
+          theme,
           selectedServices: input.selectedServiceIds,
           serviceSnapshot: composed.services as unknown as Prisma.InputJsonValue,
           bespokeScope: input.bespokeScope || null,
@@ -314,6 +341,7 @@ export type UpdateProposalInput = {
   whyUsBlock: string;
   nextStepsBlock: string;
   closing: string;
+  theme?: "adapt" | "midnight" | "forest" | "sunset" | "graphite";
 };
 
 export async function updateProposalDraft(
@@ -335,6 +363,7 @@ export async function updateProposalDraft(
     where: { id },
     data: {
       ...data,
+      theme: data.theme ? normalizeProposalTheme(data.theme) : undefined,
       fullText,
       events: {
         create: {

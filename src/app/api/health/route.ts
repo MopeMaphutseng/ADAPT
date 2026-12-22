@@ -25,6 +25,7 @@ export async function GET() {
   }
 
   const smtpConfigured = Boolean(getEnv("SMTP_HOST"));
+  const smtpFromConfigured = Boolean(getEnv("SMTP_FROM"));
   const smtpConnected = smtpConfigured ? await verifySmtpConnection() : false;
   const openaiConfigured = getProviderConfigs().some((c) => c.name === "openai");
 
@@ -34,6 +35,7 @@ export async function GET() {
       database,
       invoiceMigrated,
       smtpConfigured,
+      smtpFromConfigured,
       smtpConnected,
       openaiConfigured,
       siteRole: getEnv("SITE_ROLE", "public"),

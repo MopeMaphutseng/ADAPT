@@ -1,6 +1,7 @@
 export type ProposalStatusValue = "DRAFT" | "APPROVED" | "SENT" | "ARCHIVED";
 export type ProposalTone = "executive" | "confident" | "partnership";
 export type ProposalRelationship = "new" | "existing" | "referral";
+export type ProposalTheme = "adapt" | "midnight" | "forest" | "sunset" | "graphite";
 
 export interface ProposalProfileDto {
   companyName: string;
@@ -14,6 +15,7 @@ export interface ProposalProfileDto {
   phone: string;
   website: string;
   logoUrl: string;
+  theme: ProposalTheme;
 }
 
 export interface ProposalServiceSnapshot {
@@ -53,8 +55,10 @@ export interface ProposalDetailDto extends ProposalRowDto {
   industry: string;
   companyContext: string;
   opportunity: string;
+  sourceLetter: string;
   tone: string;
   relationship: string;
+  theme: ProposalTheme;
   selectedServices: string[];
   serviceSnapshot: ProposalServiceSnapshot[];
   bespokeScope: string;

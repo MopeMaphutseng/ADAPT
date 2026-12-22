@@ -4,12 +4,21 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, apiGet, ClientError } from "@/lib/client";
 import type { ProposalDetailDto } from "@/lib/proposals/dto";
+import { PROPOSAL_THEMES } from "@/lib/proposals/themes";
 import { Field } from "@/components/admin/fields";
 import { ErrorBanner, fmtDateTime, StatusBadge } from "@/components/admin/proposals/ProposalBits";
 
 type Editable = Pick<
   ProposalDetailDto,
-  "subject" | "greeting" | "opening" | "valueBlock" | "servicesBlock" | "whyUsBlock" | "nextStepsBlock" | "closing"
+  | "subject"
+  | "greeting"
+  | "opening"
+  | "valueBlock"
+  | "servicesBlock"
+  | "whyUsBlock"
+  | "nextStepsBlock"
+  | "closing"
+  | "theme"
 >;
 
 const EDIT_FIELDS: Array<{ key: keyof Editable; label: string; rows: number }> = [
@@ -48,6 +57,7 @@ export function ProposalDetailPage({ proposalId }: { proposalId: string }) {
           whyUsBlock: data.whyUsBlock,
           nextStepsBlock: data.nextStepsBlock,
           closing: data.closing,
+          theme: data.theme,
         });
         setSendTo(data.contactEmail);
         setSendSubject(data.subject);
@@ -192,6 +202,24 @@ export function ProposalDetailPage({ proposalId }: { proposalId: string }) {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-accent-300">Letter editor</h2>
             <p className="text-xs text-slate-500">{editable ? "Editable while draft" : "Locked after approval"}</p>
           </div>
+
+          <Field id="edit-theme" label="Letter colour">
+            <select
+              id="edit-theme"
+              className="input"
+              disabled={!editable || busy}
+              value={edit.theme}
+              onChange={(e) =>
+                setEdit((prev) => (prev ? { ...prev, theme: e.target.value as Editable["theme"] } : prev))
+              }
+            >
+              {PROPOSAL_THEMES.map((theme) => (
+                <option key={theme.id} value={theme.id}>
+                  {theme.label}
+                </option>
+              ))}
+            </select>
+          </Field>
 
           {EDIT_FIELDS.map(({ key, label, rows }) => (
             <Field key={key} id={`edit-${key}`} label={label}>

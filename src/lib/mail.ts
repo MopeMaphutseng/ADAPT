@@ -17,6 +17,11 @@ interface MailOptions {
 }
 
 let transporter: Transporter | null = null;
+let lastMailError: string | null = null;
+
+export function getLastMailError(): string | null {
+  return lastMailError;
+}
 
 function getTransporter(): Transporter | null {
   const host = getEnv("SMTP_HOST");
@@ -66,6 +71,7 @@ export async function sendNotificationMail(opts: MailOptions): Promise<boolean> 
     getEnv("SMTP_FROM", "ADAPT Technologies <noreply@adapttech.local>") || undefined;
   const to = sanitizeHeader(opts.to);
   const subject = sanitizeHeader(opts.subject, "(no subject)");
+  lastMailError = null;
   if (!t) {
     console.log("[mail:disabled] would send to %s — subject: %s", to, subject);
     return false;
@@ -83,6 +89,7 @@ export async function sendNotificationMail(opts: MailOptions): Promise<boolean> 
     return true;
   } catch (err) {
     console.error("[mail:error]", err);
+    lastMailError = err instanceof Error ? err.message.slice(0, 240) : "Mail provider rejected the message.";
     return false;
   }
 }
