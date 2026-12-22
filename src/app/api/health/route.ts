@@ -24,6 +24,15 @@ export async function GET() {
     invoiceMigrated = false;
   }
 
+  let proposalMigrated = false;
+  try {
+    await prisma.$queryRaw`SELECT "theme", "sourceLetter" FROM "ProposalLetter" LIMIT 1`;
+    await prisma.$queryRaw`SELECT "theme" FROM "ProposalProfile" LIMIT 1`;
+    proposalMigrated = true;
+  } catch {
+    proposalMigrated = false;
+  }
+
   const smtpConfigured = Boolean(getEnv("SMTP_HOST"));
   const smtpFromConfigured = Boolean(getEnv("SMTP_FROM"));
   const smtpConnected = smtpConfigured ? await verifySmtpConnection() : false;
@@ -31,9 +40,10 @@ export async function GET() {
 
   return NextResponse.json(
     {
-      ok: database && invoiceMigrated && smtpConnected,
+      ok: database && invoiceMigrated && proposalMigrated && smtpConnected,
       database,
       invoiceMigrated,
+      proposalMigrated,
       smtpConfigured,
       smtpFromConfigured,
       smtpConnected,

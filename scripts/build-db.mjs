@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 const role = process.env.SITE_ROLE ?? "public";
 const databaseUrl = process.env.DATABASE_URL;
@@ -15,5 +17,18 @@ if (!databaseUrl) {
       "[build] migrate deploy did not complete; continuing",
       result.error ?? `exit ${result.status ?? "unknown"}`,
     );
+  }
+
+  const adapter = new PrismaPg({ connectionString: databaseUrl, max: 1 });
+  const prisma = new PrismaClient({ adapter });
+  try {
+    await prisma.$executeRawUnsafe(`ALTER TABLE "ProposalLetter" ADD COLUMN IF NOT EXISTS "sourceLetter" TEXT`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "ProposalLetter" ADD COLUMN IF NOT EXISTS "theme" TEXT NOT NULL DEFAULT 'adapt'`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "ProposalProfile" ADD COLUMN IF NOT EXISTS "theme" TEXT NOT NULL DEFAULT 'adapt'`);
+    console.log("[build] proposal columns verified");
+  } catch (err) {
+    console.warn("[build] could not verify proposal columns", err);
+  } finally {
+    await prisma.$disconnect();
   }
 }
