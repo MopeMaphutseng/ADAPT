@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
 
 const role = process.env.SITE_ROLE ?? "public";
+const databaseUrl = process.env.DATABASE_URL;
 
-if (role === "admin") {
-  console.log("[build] skipping migrate deploy for admin project");
+if (!databaseUrl) {
+  console.log(`[build] skipping migrate deploy for ${role} project (no DATABASE_URL)`);
 } else {
   const npx = process.platform === "win32" ? "npx.cmd" : "npx";
   const result = spawnSync(npx, ["prisma", "migrate", "deploy"], {
