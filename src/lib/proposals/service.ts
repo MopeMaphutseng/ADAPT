@@ -16,6 +16,7 @@ import { buildFullText, composeProposalLetter } from "@/lib/proposals/compose";
 import { draftProposalWithAi } from "@/lib/proposals/ai";
 import { composeFromExistingLetter } from "@/lib/proposals/refine";
 import { normalizeProposalTheme } from "@/lib/proposals/themes";
+import { DEFAULT_INVOICE_LOGO, getInvoiceProfile } from "@/lib/invoices/service";
 import type {
   ProposalDetailDto,
   ProposalEventDto,
@@ -38,7 +39,7 @@ const DEFAULT_PROFILE: ProposalProfileDto = {
   email: PRIMARY_EMAIL,
   phone: "",
   website: "",
-  logoUrl: "/invoice-logo.png",
+  logoUrl: DEFAULT_INVOICE_LOGO,
   theme: "adapt",
 };
 
@@ -94,8 +95,18 @@ export function serializeProfile(p: {
 }
 
 export async function getProposalProfile(): Promise<ProposalProfileDto> {
-  const p = await prisma.proposalProfile.findUnique({ where: { id: "default" } });
-  return p ? serializeProfile(p) : { ...DEFAULT_PROFILE };
+  const [p, invoiceProfile] = await Promise.all([
+    prisma.proposalProfile.findUnique({ where: { id: "default" } }),
+    getInvoiceProfile().catch(() => null),
+  ]);
+  const profile = p ? serializeProfile(p) : { ...DEFAULT_PROFILE };
+  if (!profile.logoUrl.trim()) {
+    profile.logoUrl = invoiceProfile?.logoUrl?.trim() || DEFAULT_INVOICE_LOGO;
+  }
+  if (profile.logoUrl === "/invoice-logo.png") {
+    profile.logoUrl = invoiceProfile?.logoUrl?.trim() || DEFAULT_INVOICE_LOGO;
+  }
+  return profile;
 }
 
 export async function updateProposalProfile(
