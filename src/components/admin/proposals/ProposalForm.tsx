@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ClientError } from "@/lib/client";
 import { Field } from "@/components/admin/fields";
@@ -36,7 +36,7 @@ interface FormState {
 }
 
 const INITIAL_FORM: FormState = {
-  templateId: "full-proposal",
+  templateId: "blank",
   companyName: "",
   contactName: "",
   contactRole: "",
@@ -44,43 +44,46 @@ const INITIAL_FORM: FormState = {
   industry: "",
   companyContext: "",
   opportunity: "",
-  sourceLetter: renderProposalTemplate("full-proposal", {
-    companyName: "",
-    contactName: "",
-    selectedServiceIds: ["ai-software"],
-  }),
+  sourceLetter: "",
   tone: "executive",
   relationship: "new",
   theme: "adapt",
-  selectedServiceIds: ["ai-software"],
+  selectedServiceIds: [],
   bespokeScope: "",
   desiredOutcome: "",
   callToAction: "",
   useAi: false,
 };
 
+function sampleForTemplate(id: string, profile: ProposalProfileDto | null): string {
+  if (id === "blank") return "";
+  return renderProposalTemplate(id, {
+    companyName: "Example Company (Pty) Ltd",
+    contactName: "Thabo Mokoena",
+    industry: "operations",
+    companyContext: "They manage a growing team and need clearer visibility across daily work.",
+    opportunity: "a practical system that brings reporting, decisions and delivery into one place",
+    bespokeScope: "A short pilot focused on one high-value workflow.",
+    desiredOutcome: "faster decisions, less manual follow-up and clearer accountability",
+    callToAction: "a 20-minute discovery call this week",
+    selectedServiceIds: getProposalTemplate(id)?.recommendedServiceIds ?? [],
+    profile: profile ?? undefined,
+  });
+}
+
 export function ProposalForm() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [profile, setProfile] = useState<ProposalProfileDto | null>(null);
-  const [letterEdited, setLetterEdited] = useState(false);
-  const letterEditedRef = useRef(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState("blank");
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
 
   useEffect(() => {
     let active = true;
     api<ProposalProfileDto>("/api/admin/proposals/profile")
       .then((data) => {
-        if (!active) return;
-        setProfile(data);
-        setForm((prev) => {
-          if (letterEditedRef.current || prev.templateId === "blank") return prev;
-          return {
-            ...prev,
-            sourceLetter: renderProposalTemplate(prev.templateId, { ...prev, profile: data }),
-          };
-        });
+        if (active) setProfile(data);
       })
       .catch(() => undefined);
     return () => {
@@ -89,31 +92,25 @@ export function ProposalForm() {
   }, []);
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
-    setForm((prev) => {
-      const next = { ...prev, [key]: value };
-      if (key === "templateId" || key === "sourceLetter" || prev.templateId === "blank") return next;
-      if (!letterEditedRef.current) {
-        next.sourceLetter = renderProposalTemplate(prev.templateId, { ...next, profile: profile ?? undefined });
-      }
-      return next;
-    });
+    setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  function applyTemplate(id: string) {
-    const template = getProposalTemplate(id);
+  function applyTemplate() {
+    const template = getProposalTemplate(selectedTemplateId);
     if (!template) return;
-    letterEditedRef.current = false;
-    setLetterEdited(false);
     setForm((prev) => ({
       ...prev,
-      templateId: id,
+      templateId: selectedTemplateId,
       tone: template.tone,
       relationship: template.relationship,
       theme: template.theme,
       selectedServiceIds: [...template.recommendedServiceIds],
-      sourceLetter: renderProposalTemplate(id, { ...prev, profile: profile ?? undefined }),
+      sourceLetter: renderProposalTemplate(selectedTemplateId, { ...prev, profile: profile ?? undefined }),
     }));
   }
+
+  const selectedTemplate = getProposalTemplate(selectedTemplateId) ?? PROPOSAL_TEMPLATES[0];
+  const preview = sampleForTemplate(selectedTemplateId, profile);
 
   function toggleService(id: string) {
     set(
@@ -133,7 +130,7 @@ export function ProposalForm() {
         method: "POST",
         body: {
           ...form,
-          templateId: !letterEdited && form.templateId !== "blank" ? form.templateId : undefined,
+          templateId: form.templateId !== "blank" ? form.templateId : undefined,
           idempotencyKey:
             typeof crypto !== "undefined" && "randomUUID" in crypto
               ? crypto.randomUUID()
@@ -164,43 +161,64 @@ export function ProposalForm() {
       <ErrorBanner message={error} />
 
       <section className="card space-y-4 p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-accent-300">Letter templates</h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Choose a starting structure. The letter stays fully editable below, and every option uses the invoice company picture and your chosen colour.
-            </p>
-          </div>
-          {letterEdited && form.templateId !== "blank" ? (
-            <button
-              type="button"
-              className="text-xs font-medium text-accent-300 hover:text-accent-200"
-              onClick={() => applyTemplate(form.templateId)}
-            >
-              Reset to template
-            </button>
-          ) : null}
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-accent-300">Letter templates</h2>
+          <p className="mt-1 text-xs text-slate-400">
+            Select a template, review the expected layout, then click <span className="text-slate-200">Use this template</span>. Nothing changes your letter until you apply it.
+          </p>
         </div>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {PROPOSAL_TEMPLATES.map((template) => {
-            const active = form.templateId === template.id;
-            return (
-              <button
-                key={template.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => applyTemplate(template.id)}
-                className={`rounded-lg border p-4 text-left transition-colors ${
-                  active
-                    ? "border-accent-500/70 bg-accent-500/10"
-                    : "border-slate-800 bg-ink-900 hover:border-slate-700"
-                }`}
-              >
-                <p className="text-sm font-medium text-white">{template.label}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-400">{template.description}</p>
+        <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
+          <div className="grid gap-3 md:grid-cols-2">
+            {PROPOSAL_TEMPLATES.map((template) => {
+              const active = selectedTemplateId === template.id;
+              const applied = form.templateId === template.id;
+              return (
+                <button
+                  key={template.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedTemplateId(template.id)}
+                  className={`rounded-lg border p-4 text-left transition-colors ${
+                    active
+                      ? "border-accent-500/70 bg-accent-500/10"
+                      : "border-slate-800 bg-ink-900 hover:border-slate-700"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-medium text-white">{template.label}</p>
+                    {applied ? (
+                      <span className="rounded-full bg-accent-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-300">
+                        Applied
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-400">{template.description}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="rounded-lg border border-slate-800 bg-ink-950/60 p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-accent-300">Expected outcome</p>
+                <p className="mt-1 text-sm font-medium text-white">{selectedTemplate.label}</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Preview layout with sample details. Your real details replace these when you apply the template.
+                </p>
+              </div>
+              <button type="button" className="btn-secondary" onClick={applyTemplate}>
+                Use this template
               </button>
-            );
-          })}
+            </div>
+            <div className="mt-4 max-h-[28rem] overflow-auto rounded-md border border-slate-800 bg-white p-4">
+              {preview ? (
+                <pre className="whitespace-pre-wrap font-sans text-[11px] leading-6 text-slate-800">{preview}</pre>
+              ) : (
+                <p className="text-sm text-slate-500">Start from a blank letter. Nothing will be prefilled.</p>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -308,18 +326,14 @@ export function ProposalForm() {
         <Field
           id="sourceLetter"
           label="Already written letter"
-          hint="Starts from the selected template. Paste or edit your own draft, including headings; we keep your wording, remove duplicate signatures and strengthen it with the profile and services you select."
+          hint="Paste or edit your letter here. If you apply a template, it fills this box and you can still change every word before saving."
         >
           <textarea
             id="sourceLetter"
             className="input min-h-56 font-mono text-xs leading-relaxed"
             maxLength={30000}
             value={form.sourceLetter}
-            onChange={(e) => {
-              letterEditedRef.current = true;
-              setLetterEdited(true);
-              set("sourceLetter", e.target.value);
-            }}
+            onChange={(e) => set("sourceLetter", e.target.value)}
             placeholder="Subject: ...\n\nDear ...\n\nYour existing letter..."
           />
         </Field>
